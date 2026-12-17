@@ -60,3 +60,26 @@
 - **版本控制**：Agent 用语义化版本字符串 (`v1.0`)；发布创建 `AgentVersion` 快照
 - **认证**：JWT 置于 `Authorization: Bearer <token>`，在 `deps.py:get_current_user()` 验证
 - **分页**：`PageParams` → `PageResult<T>` (items、total、page、page_size)
+
+## 产物审核与提交流程
+
+所有生成的产物都必须经过以下流程。用户给出命令 **`rongchuang-review-commit-push`** 时，按顺序执行三个步骤：
+
+### 1. 双智能体并行审核
+
+在同一条消息中用 Agent 工具**并行**启动两个子智能体（定义见 `.claude/agents/`），让它们各自对本次产物（`git status` / `git diff` 中未提交的变更）独立审查：
+
+- **AI-Review-Agent**（`.claude/agents/ai-review-agent.md`）：主要工作内容为「你帮我审查一遍」
+- **My-Review-Agent**（`.claude/agents/my-review-agent.md`）：主要工作内容为「我自己审查一遍」
+
+两个子智能体只返回审查意见，不修改文件。汇总意见后：存在必须修改的问题时先修复并重新送审；双方均通过后才进入下一步。若当前环境未加载自定义子智能体类型，则用通用子智能体并在任务描述开头标明对应名称与「你帮我审查一遍」/「我自己审查一遍」。
+
+### 2. 本地提交
+
+- 将全部产物 `git add` 并提交到本地 git 仓库
+- commit message **由用户指定**，不得自行拟定；用户未指定时先询问，得到后再提交
+- 格式遵循「提交与 PR 规范」（单行中文摘要）
+
+### 3. 推送到远程
+
+- 本地提交后必须 `git push` 到远程 GitHub 仓库 `origin`（`https://github.com/ZSFGHJO/2026_Class_Design.git`）
