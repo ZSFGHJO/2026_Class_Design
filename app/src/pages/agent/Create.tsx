@@ -11,10 +11,14 @@ import { Switch } from '@/components/ui/switch';
 import { agentService } from '@/services/agent';
 import type { AgentRead } from '@/services/agent';
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function AgentCreate() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -63,12 +67,14 @@ export default function AgentCreate() {
       });
     } catch (error) {
       console.error('加载Agent失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      setActionError(null);
       setLoading(true);
       const payload = { name: formData.name, description: formData.description, type: formData.type, model_id: formData.model_id, config: formData.config };
       if (id) { await agentService.updateAgent(Number(id), payload); }
@@ -76,6 +82,7 @@ export default function AgentCreate() {
       navigate('/agents');
     } catch (error) {
       console.error('保存Agent失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -104,6 +111,12 @@ export default function AgentCreate() {
           </Button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       {/* 两栏内容区 */}
       <div className="flex-1 overflow-hidden grid grid-cols-2 gap-0">

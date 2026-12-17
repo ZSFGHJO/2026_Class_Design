@@ -9,12 +9,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toolService } from '@/services/tool';
 import type { ToolRead } from '@/services/tool';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function ToolList() {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [tools, setTools] = useState<ToolRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -22,6 +28,7 @@ export default function ToolList() {
   const [page, setPage] = useState(1);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [toolToDelete, setToolToDelete] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => { setPage(1); }, [search]);
   useEffect(() => { loadTools(); }, [page, search]);
@@ -32,8 +39,10 @@ export default function ToolList() {
       const res = await toolService.getTools({ page, page_size: PAGE_SIZE, keyword: search || undefined });
       setTools(res.items);
       setTotal(res.total);
+      setActionError(null);
     } catch (error) {
       console.error('加载工具列表失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -41,6 +50,7 @@ export default function ToolList() {
 
   const handleToggle = async (tool: ToolRead) => {
     try {
+      setActionError(null);
       if (tool.status === 'enabled') {
         await toolService.disableTool(tool.id);
       } else {
@@ -49,16 +59,19 @@ export default function ToolList() {
       loadTools();
     } catch (error) {
       console.error('切换状态失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
   const handleDelete = async () => {
     if (!toolToDelete) return;
     try {
+      setActionError(null);
       await toolService.deleteTool(toolToDelete);
       loadTools();
     } catch (error) {
       console.error('删除失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setDeleteDialogOpen(false);
       setToolToDelete(null);
@@ -85,14 +98,21 @@ export default function ToolList() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">工具管理</h1>
           <p className="text-muted-foreground mt-1">管理Agent可用的工具和函数</p>
         </div>
-        <Button onClick={() => navigate('/tools/create')}>
-          <Plus className="h-4 w-4 mr-2" />创建工具
-        </Button>
+        {hasPermission(PERMISSIONS.tool.create) && (
+          <Button onClick={() => navigate('/tools/create')}>
+            <Plus className="h-4 w-4 mr-2" />创建工具
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -156,15 +176,21 @@ export default function ToolList() {
                   <TableCell>{getStatusBadge(tool.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleToggle(tool)} title={tool.status === 'enabled' ? '停用' : '启用'}>
-                        {tool.status === 'enabled' ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4" />}
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/tools/${tool.id}/edit`)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setToolToDelete(tool.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.tool.status) && (
+                        <Button variant="ghost" size="sm" onClick={() => handleToggle(tool)} title={tool.status === 'enabled' ? '停用' : '启用'}>
+                          {tool.status === 'enabled' ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4" />}
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.tool.update) && (
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/tools/${tool.id}/edit`)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.tool.delete) && (
+                        <Button variant="ghost" size="sm" onClick={() => { setToolToDelete(tool.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

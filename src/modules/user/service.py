@@ -1,9 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.role.repository import RoleRepository
+from src.core.deps import get_user_permission_codes
 from src.core.exceptions import BizException
+from src.modules.permission.repository import PermissionRepository
+from src.modules.role.repository import RoleRepository
 from src.modules.user.model import User
-from src.modules.user.schema import UserCreate
+from src.modules.user.schema import CurrentUserRead, RoleBrief, UserCreate
 from src.modules.user.repository import UserRepository
 from src.utils.password_utils import hash_password
 
@@ -11,6 +13,22 @@ class UserService:
     def __init__(self, db: AsyncSession):
         self.repo = UserRepository(db)
         self.role_repo = RoleRepository(db)
+        self.permission_repo = PermissionRepository(db)
+
+    async def get_current_user_info(self, user: User) -> CurrentUserRead:
+        if user.is_superuser:
+            codes = await self.permission_repo.get_all_codes()
+        else:
+            codes = sorted(get_user_permission_codes(user))
+        return CurrentUserRead(
+            id=user.id,
+            username=user.username,
+            email=user.email,
+            is_active=user.is_active,
+            is_superuser=user.is_superuser,
+            roles=[RoleBrief.model_validate(r) for r in user.roles],
+            permissions=codes,
+        )
 
     async def create_user(self, data: UserCreate) -> User:
         if await self.repo.get_by_username(data.username):
@@ -69,4 +87,6 @@ class UserService:
         return await self.repo.search_page(offset, limit, keyword)
 
     async def delete_user(self, user_id: int) -> None:
+        # 先显式清理用户角色关联（SQLite 未开启外键级联），再删除用户
+        await self.repo.delete_user_role_links(user_id)
         await self.repo.delete_by_id(user_id)

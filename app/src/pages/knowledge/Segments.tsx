@@ -9,13 +9,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { SegmentRead, DocumentRead } from '@/services/knowledge';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function KnowledgeSegments() {
   const { id } = useParams<{ id: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { hasPermission } = useAuth();
   const kbId = Number(id);
 
   const [segments, setSegments] = useState<SegmentRead[]>([]);
@@ -24,18 +30,23 @@ export default function KnowledgeSegments() {
   const [page, setPage] = useState(1);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editContent, setEditContent] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // 文档过滤
   const [documents, setDocuments] = useState<DocumentRead[]>([]);
   const [docFilter, setDocFilter] = useState<string>(searchParams.get('document_id') || 'all');
 
   useEffect(() => {
-    knowledgeService.getDocuments(kbId, { page_size: 100 }).then(res => setDocuments(res.items)).catch(console.error);
+    knowledgeService.getDocuments(kbId, { page_size: 100 })
+      .then(res => setDocuments(res.items))
+      .catch((e) => { console.error(e); setLoadError(getErrorMessage(e)); });
   }, [kbId]);
 
   useEffect(() => { loadSegments(); }, [page, docFilter, kbId]);
 
   const loadSegments = async () => {
+    setLoadError(null);
     try {
       setLoading(true);
       const params: { page: number; page_size: number; document_id?: number } = { page, page_size: PAGE_SIZE };
@@ -43,7 +54,10 @@ export default function KnowledgeSegments() {
       const res = await knowledgeService.getSegments(kbId, params);
       setSegments(res.items);
       setTotal(res.total);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setLoadError(getErrorMessage(e));
+    }
     finally { setLoading(false); }
   };
 
@@ -55,16 +69,21 @@ export default function KnowledgeSegments() {
   };
 
   const handleEdit = (seg: SegmentRead) => {
+    setActionError(null);
     setEditingId(seg.id);
     setEditContent(seg.content);
   };
 
   const handleSave = async (seg: SegmentRead) => {
     try {
+      setActionError(null);
       await knowledgeService.updateSegment(kbId, seg.id, { content: editContent });
       setEditingId(null);
       loadSegments();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
   };
 
   return (
@@ -75,6 +94,16 @@ export default function KnowledgeSegments() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        {actionError && (
+          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {actionError}
+          </div>
+        )}
+        {loadError && (
+          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {loadError}
+          </div>
+        )}
         <div className="flex gap-4">
           <Input placeholder="搜索分段内容..." className="flex-1" />
           <Select value={docFilter} onValueChange={handleDocFilterChange}>
@@ -108,11 +137,15 @@ export default function KnowledgeSegments() {
                     <div className="flex gap-2">
                       {editingId === seg.id ? (
                         <>
-                          <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
-                          <Button variant="outline" size="sm" onClick={() => setEditingId(null)}>取消</Button>
+                          {hasPermission(PERMISSIONS.knowledge.update) && (
+                            <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
+                          )}
+                          <Button variant="outline" size="sm" onClick={() => { setEditingId(null); setActionError(null); }}>取消</Button>
                         </>
                       ) : (
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                        hasPermission(PERMISSIONS.knowledge.update) && (
+                          <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                        )
                       )}
                     </div>
                   </div>

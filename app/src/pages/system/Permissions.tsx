@@ -17,8 +17,13 @@ import { USE_MOCK } from '@/services/config'
 import { apiSystemService } from '@/services/api/system'
 import type { BackendPermission } from '@/services/api/system'
 import { mockSystemService } from '@/services/mock/system'
+import { useAuth } from '@/contexts/AuthContext'
+import { PERMISSIONS } from '@/services/permissions'
 
 const PAGE_SIZE = 5
+
+const getErrorMessage = (error: unknown, fallback = '操作失败') =>
+  error instanceof Error && error.message ? error.message : fallback
 
 // 从 code 推断模块标签，如 agent:read → agent
 function getModuleTag(code: string) {
@@ -62,6 +67,8 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
     }
   }, [open, perm])
 
+  const handleClose = () => { setError(''); onClose() }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.code || !form.name) { setError('请填写权限编码和名称'); return }
@@ -74,9 +81,9 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
         if (perm) await apiSystemService.updatePermission(perm.id, { name: form.name, description: form.description || undefined })
         else await apiSystemService.createPermission({ code: form.code, name: form.name, description: form.description || undefined })
       }
-      onSaved(); onClose()
+      onSaved(); handleClose()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '操作失败')
+      setError(getErrorMessage(err))
     } finally { setLoading(false) }
   }
 
@@ -108,9 +115,9 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
               <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                 placeholder="可选，说明该权限的用途" disabled={loading} />
             </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={onClose} disabled={loading}>取消</Button>
+              <Button type="button" variant="outline" onClick={handleClose} disabled={loading}>取消</Button>
               <Button type="submit" disabled={loading}>{loading ? '保存中...' : '保存'}</Button>
             </div>
           </form>
@@ -122,11 +129,13 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemPermissions() {
+  const { hasPermission } = useAuth()
   const [perms, setPerms] = useState<BackendPermission[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const [formOpen, setFormOpen] = useState(false)
   const [editPerm, setEditPerm] = useState<BackendPermission | null>(null)
@@ -145,7 +154,11 @@ export default function SystemPermissions() {
         setPerms(res.items)
         setTotal(res.total)
       }
-    } catch (err) { console.error(err) }
+      setActionError(null)
+    } catch (err) {
+      console.error(err)
+      setActionError(getErrorMessage(err))
+    }
     finally { setLoading(false) }
   }, [page, search])
 
@@ -156,10 +169,14 @@ export default function SystemPermissions() {
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
+      setActionError(null)
       if (USE_MOCK) await mockSystemService.deletePermission(String(deleteTarget.id))
       else await apiSystemService.deletePermission(deleteTarget.id)
       load()
-    } catch (err) { console.error(err) }
+    } catch (err) {
+      console.error(err)
+      setActionError(getErrorMessage(err))
+    }
     finally { setDeleteOpen(false); setDeleteTarget(null) }
   }
 
@@ -172,14 +189,21 @@ export default function SystemPermissions() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">权限管理</h1>
           <p className="text-muted-foreground mt-1">管理系统权限项，分配给角色使用</p>
         </div>
-        <Button onClick={() => { setEditPerm(null); setFormOpen(true) }}>
-          <Plus className="h-4 w-4 mr-2" />创建权限
-        </Button>
+        {hasPermission(PERMISSIONS.permission.create) && (
+          <Button onClick={() => { setEditPerm(null); setFormOpen(true) }}>
+            <Plus className="h-4 w-4 mr-2" />创建权限
+          </Button>
+        )}
       </div>
 
       {/* 统计卡片 */}
@@ -234,14 +258,18 @@ export default function SystemPermissions() {
                   <TableCell className="text-muted-foreground text-sm">{p.description || '-'}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditPerm(p); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.permission.update) && (
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditPerm(p); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.permission.delete) && (
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

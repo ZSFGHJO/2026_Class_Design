@@ -9,12 +9,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { promptService } from '@/services/prompt';
 import type { PromptRead } from '@/services/prompt';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function PromptList() {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [prompts, setPrompts] = useState<PromptRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -22,6 +28,7 @@ export default function PromptList() {
   const [page, setPage] = useState(1);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [promptToDelete, setPromptToDelete] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => { setPage(1); }, [search]);
   useEffect(() => { loadPrompts(); }, [page, search]);
@@ -32,8 +39,10 @@ export default function PromptList() {
       const res = await promptService.getPrompts({ page, page_size: PAGE_SIZE, keyword: search || undefined });
       setPrompts(res.items);
       setTotal(res.total);
+      setActionError(null);
     } catch (error) {
       console.error('加载Prompt列表失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -42,10 +51,12 @@ export default function PromptList() {
   const handleDelete = async () => {
     if (!promptToDelete) return;
     try {
+      setActionError(null);
       await promptService.deletePrompt(promptToDelete);
       loadPrompts();
     } catch (error) {
       console.error('删除失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setDeleteDialogOpen(false);
       setPromptToDelete(null);
@@ -54,10 +65,12 @@ export default function PromptList() {
 
   const handlePublish = async (id: number) => {
     try {
+      setActionError(null);
       await promptService.publishPrompt(id);
       loadPrompts();
     } catch (error) {
       console.error('发布失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
@@ -76,14 +89,21 @@ export default function PromptList() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Prompt管理</h1>
           <p className="text-muted-foreground mt-1">管理和优化提示词模板</p>
         </div>
-        <Button onClick={() => navigate('/prompts/create')}>
-          <Plus className="h-4 w-4 mr-2" />创建Prompt
-        </Button>
+        {hasPermission(PERMISSIONS.prompt.create) && (
+          <Button onClick={() => navigate('/prompts/create')}>
+            <Plus className="h-4 w-4 mr-2" />创建Prompt
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -149,20 +169,24 @@ export default function PromptList() {
                   <TableCell>{getStatusBadge(prompt.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      {prompt.status === 'draft' && (
+                      {prompt.status === 'draft' && hasPermission(PERMISSIONS.prompt.publish) && (
                         <Button variant="ghost" size="sm" onClick={() => handlePublish(prompt.id)}>
                           <BookOpen className="h-4 w-4" />
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/edit`)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.prompt.update) && (
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/edit`)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/versions`)}>
                         版本
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setPromptToDelete(prompt.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.prompt.delete) && (
+                        <Button variant="ghost" size="sm" onClick={() => { setPromptToDelete(prompt.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

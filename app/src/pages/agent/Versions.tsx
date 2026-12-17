@@ -7,13 +7,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { agentService } from '@/services/agent';
 import type { AgentVersionRead } from '@/services/agent';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
 
 export default function AgentVersions() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [versions, setVersions] = useState<AgentVersionRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [rolling, setRolling] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) loadVersions();
@@ -24,8 +31,10 @@ export default function AgentVersions() {
       setLoading(true);
       const data = await agentService.getAgentVersions(Number(id));
       setVersions(data);
+      setActionError(null);
     } catch (error) {
       console.error('加载版本失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -34,11 +43,13 @@ export default function AgentVersions() {
   const handleRollback = async (version: string, versionId: number) => {
     if (!confirm(`确认回滚到版本 ${version}？`)) return;
     try {
+      setActionError(null);
       setRolling(versionId);
       await agentService.rollbackAgent(Number(id), version);
       await loadVersions();
     } catch (error) {
       console.error('回滚失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setRolling(null);
     }
@@ -46,6 +57,11 @@ export default function AgentVersions() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => navigate(`/agents/${id}`)}>
           <ArrowLeft className="h-4 w-4 mr-2" />返回
@@ -88,7 +104,7 @@ export default function AgentVersions() {
                     </TableCell>
                     <TableCell>{v.changelog ?? '-'}</TableCell>
                     <TableCell>
-                      {!v.is_current && (
+                      {!v.is_current && hasPermission(PERMISSIONS.agent.rollback) && (
                         <Button
                           variant="ghost"
                           size="sm"

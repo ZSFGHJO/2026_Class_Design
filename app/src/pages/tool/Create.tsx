@@ -9,6 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toolService } from '@/services/tool';
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 interface ToolParameter {
   name: string; type: string; required: boolean; description: string;
 }
@@ -16,6 +19,7 @@ interface ToolParameter {
 export default function ToolCreate() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '', description: '', type: 'api',
     config: { method: 'GET', url: '', headers: {} as Record<string, string>, timeout: 10000 },
@@ -27,6 +31,7 @@ export default function ToolCreate() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      setActionError(null);
       setLoading(true);
       const function_definition = {
         name: formData.name.toLowerCase().replace(/\s+/g, '_'),
@@ -41,6 +46,7 @@ export default function ToolCreate() {
       navigate('/tools');
     } catch (error) {
       console.error('创建工具失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -83,6 +89,12 @@ export default function ToolCreate() {
           <Button type="submit" disabled={loading}>{loading ? '创建中...' : '创建工具'}</Button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       {/* 两栏 */}
       <div className="flex-1 overflow-hidden grid grid-cols-2 gap-0">

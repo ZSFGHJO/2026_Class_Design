@@ -18,8 +18,13 @@ import { apiSystemService } from '@/services/api/system'
 import type { BackendRole, BackendPermission } from '@/services/api/system'
 import { mockSystemService } from '@/services/mock/system'
 import type { Role } from '@/services/types/system'
+import { useAuth } from '@/contexts/AuthContext'
+import { PERMISSIONS } from '@/services/permissions'
 
 const PAGE_SIZE = 5
+
+const getErrorMessage = (error: unknown, fallback = '操作失败') =>
+  error instanceof Error && error.message ? error.message : fallback
 
 interface RoleRow {
   id: string | number
@@ -56,6 +61,8 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
     }
   }, [open, role])
 
+  const handleClose = () => { setError(''); onClose() }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.code || !form.name) { setError('请填写角色编码和名称'); return }
@@ -68,9 +75,9 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
         if (role) await apiSystemService.updateRole(role.id as number, { name: form.name, description: form.description || undefined })
         else await apiSystemService.createRole({ code: form.code, name: form.name, description: form.description || undefined })
       }
-      onSaved(); onClose()
+      onSaved(); handleClose()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '操作失败')
+      setError(getErrorMessage(err))
     } finally { setLoading(false) }
   }
 
@@ -96,9 +103,9 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
               <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                 placeholder="可选" disabled={loading} />
             </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={onClose} disabled={loading}>取消</Button>
+              <Button type="button" variant="outline" onClick={handleClose} disabled={loading}>取消</Button>
               <Button type="submit" disabled={loading}>{loading ? '保存中...' : '保存'}</Button>
             </div>
           </form>
@@ -115,21 +122,62 @@ function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
   const [allPerms, setAllPerms] = useState<BackendPermission[]>([])
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!open || !role) return
-    apiSystemService.getPermissions().then(setAllPerms)
-    setSelectedIds(role.permissions.map(p => p.id))
+    let cancelled = false
+    setAllPerms([])
+    setSelectedIds([])
+    setError('')
+    setLoadFailed(false)
+    setLoading(true)
+    apiSystemService.getPermissions()
+      .then((perms) => {
+        if (cancelled) return
+        setAllPerms(perms)
+        setSelectedIds(role.permissions.map(p => p.id))
+        setError('')
+        setLoadFailed(false)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setAllPerms([])
+        setSelectedIds([])
+        setLoadFailed(true)
+        setError(getErrorMessage(err, '加载权限列表失败'))
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
   }, [open, role])
 
   const toggle = (id: number) =>
     setSelectedIds(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id])
 
+  const resetState = () => {
+    setAllPerms([])
+    setSelectedIds([])
+    setError('')
+    setLoadFailed(false)
+    setLoading(false)
+    setSaving(false)
+  }
+
+  const handleClose = () => { resetState(); onClose() }
+
   const handleSave = async () => {
-    if (!role) return
-    setLoading(true)
-    try { await apiSystemService.assignRolePermissions(role.id as number, selectedIds); onSaved(); onClose() }
-    finally { setLoading(false) }
+    if (!role || loading || loadFailed || saving) return
+    setSaving(true); setError('')
+    try {
+      await apiSystemService.assignRolePermissions(role.id as number, selectedIds)
+      onSaved(); handleClose()
+    } catch (err: unknown) {
+      setError(getErrorMessage(err))
+    } finally { setSaving(false) }
   }
 
   if (!open) return null
@@ -138,19 +186,26 @@ function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
       <Card className="w-full max-w-sm shadow-2xl">
         <CardHeader><CardTitle>分配权限 — {role?.name}</CardTitle></CardHeader>
         <CardContent>
-          <div className="space-y-2 max-h-72 overflow-y-auto mb-4">
-            {allPerms.length === 0 && <p className="text-sm text-muted-foreground">暂无权限数据</p>}
-            {allPerms.map(p => (
-              <label key={p.id} className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={selectedIds.includes(p.id)} onChange={() => toggle(p.id)} />
-                <span className="text-sm">{p.name}</span>
-                <span className="text-xs text-muted-foreground">({p.code})</span>
-              </label>
-            ))}
-          </div>
+          {error && <p role="alert" className="text-sm text-red-500 mb-3">{error}</p>}
+          {loading ? (
+            <p className="text-sm text-muted-foreground mb-4">加载中...</p>
+          ) : (
+            <div className="space-y-2 max-h-72 overflow-y-auto mb-4">
+              {allPerms.length === 0 && !error && <p className="text-sm text-muted-foreground">暂无权限数据</p>}
+              {allPerms.map(p => (
+                <label key={p.id} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={selectedIds.includes(p.id)} onChange={() => toggle(p.id)} />
+                  <span className="text-sm">{p.name}</span>
+                  <span className="text-xs text-muted-foreground">({p.code})</span>
+                </label>
+              ))}
+            </div>
+          )}
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose} disabled={loading}>取消</Button>
-            <Button onClick={handleSave} disabled={loading}>{loading ? '保存中...' : '保存'}</Button>
+            <Button variant="outline" onClick={handleClose} disabled={saving}>取消</Button>
+            <Button onClick={handleSave} disabled={loading || loadFailed || saving}>
+              {saving ? '保存中...' : '保存'}
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -160,11 +215,13 @@ function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemRoles() {
+  const { hasPermission } = useAuth()
   const [roles, setRoles] = useState<RoleRow[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const [formOpen, setFormOpen] = useState(false)
   const [editRole, setEditRole] = useState<RoleRow | null>(null)
@@ -185,7 +242,11 @@ export default function SystemRoles() {
         setRoles(res.items.map(toRow))
         setTotal(res.total)
       }
-    } catch (err) { console.error(err) }
+      setActionError(null)
+    } catch (err) {
+      console.error(err)
+      setActionError(getErrorMessage(err))
+    }
     finally { setLoading(false) }
   }, [page, search])
 
@@ -196,23 +257,34 @@ export default function SystemRoles() {
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
+      setActionError(null)
       if (USE_MOCK) await mockSystemService.deleteRole(String(deleteTarget.id))
       else await apiSystemService.deleteRole(deleteTarget.id as number)
       load()
-    } catch (err) { console.error(err) }
+    } catch (err) {
+      console.error(err)
+      setActionError(getErrorMessage(err))
+    }
     finally { setDeleteOpen(false); setDeleteTarget(null) }
   }
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">角色管理</h1>
           <p className="text-muted-foreground mt-1">管理系统角色和权限分配</p>
         </div>
-        <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
-          <Plus className="h-4 w-4 mr-2" />创建角色
-        </Button>
+        {hasPermission(PERMISSIONS.role.create) && (
+          <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
+            <Plus className="h-4 w-4 mr-2" />创建角色
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -262,20 +334,24 @@ export default function SystemRoles() {
                   <TableCell>{r.permissions.length}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditRole(r); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      {!USE_MOCK && (
+                      {hasPermission(PERMISSIONS.role.update) && (
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditRole(r); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {!USE_MOCK && hasPermission(PERMISSIONS.role.assign) && (
                         <Button variant="ghost" size="sm" title="分配权限"
                           onClick={() => { setAssignRole(r); setAssignOpen(true) }}>
                           分配权限
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.role.delete) && (
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

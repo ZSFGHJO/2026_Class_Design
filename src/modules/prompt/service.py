@@ -90,6 +90,8 @@ class PromptService:
         prompt = await self.repo.get_by_id(prompt_id)
         if not prompt:
             raise BizException(code=42001, message="Prompt 不存在")
+        # 先显式清理版本快照（SQLite 未开启外键级联），再删除 Prompt
+        await self.repo.delete_versions(prompt_id)
         await self.repo.delete_by_id(prompt_id)
 
     async def publish(

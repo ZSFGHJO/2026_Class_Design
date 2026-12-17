@@ -16,6 +16,11 @@ import {
 import { Plus, Trash2, Loader2, ArrowLeft, History } from 'lucide-react';
 import { promptService } from '@/services/prompt';
 import type { PromptVariableSchema } from '@/services/prompt';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
+
+const getErrorMessage = (error: unknown, fallback = '操作失败') =>
+  error instanceof Error && error.message ? error.message : fallback;
 
 const CATEGORIES = [
   { value: 'customer-service', label: '客服' },
@@ -34,6 +39,7 @@ const DEFAULT_CONTENT = `# 角色设定\n你是{{company}}的专业助手。\n\n
 export default function PromptCreate() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const isEdit = Boolean(id);
 
   const [pageLoading, setPageLoading] = useState(isEdit);
@@ -78,8 +84,8 @@ export default function PromptCreate() {
         content: p.content,
         variables: p.variables,
       });
-    } catch {
-      setError('加载 Prompt 失败，请刷新重试');
+    } catch (err) {
+      setError(getErrorMessage(err, '加载 Prompt 失败，请刷新重试'));
     } finally {
       setPageLoading(false);
     }
@@ -96,8 +102,8 @@ export default function PromptCreate() {
         await promptService.createPrompt(formData);
       }
       navigate('/prompts');
-    } catch {
-      setError('保存失败，请重试');
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -117,8 +123,8 @@ export default function PromptCreate() {
       }
       await promptService.publishPrompt(targetId, changelog || undefined);
       navigate('/prompts');
-    } catch {
-      setError('发布失败，请重试');
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setSaving(false);
       setPublishDialogOpen(false);
@@ -189,15 +195,17 @@ export default function PromptCreate() {
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
             保存草稿
           </Button>
-          <Button disabled={saving} onClick={() => setPublishDialogOpen(true)}>
-            发布
-          </Button>
+          {hasPermission(PERMISSIONS.prompt.publish) && (
+            <Button disabled={saving} onClick={() => setPublishDialogOpen(true)}>
+              发布
+            </Button>
+          )}
         </div>
       </div>
 
       {/* 错误提示 */}
       {error && (
-        <div className="mx-6 mt-3 px-4 py-2 bg-destructive/10 text-destructive text-sm rounded-md">
+        <div role="alert" className="mx-6 mt-3 px-4 py-2 bg-destructive/10 text-destructive text-sm rounded-md">
           {error}
         </div>
       )}

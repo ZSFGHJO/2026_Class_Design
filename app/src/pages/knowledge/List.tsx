@@ -9,12 +9,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead } from '@/services/knowledge';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function KnowledgeList() {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [kbs, setKbs] = useState<KnowledgeBaseRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -22,6 +28,7 @@ export default function KnowledgeList() {
   const [page, setPage] = useState(1);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [kbToDelete, setKbToDelete] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => { setPage(1); }, [search]);
   useEffect(() => { loadKBs(); }, [page, search]);
@@ -32,8 +39,10 @@ export default function KnowledgeList() {
       const res = await knowledgeService.getKnowledgeBases({ page, page_size: PAGE_SIZE, keyword: search || undefined });
       setKbs(res.items);
       setTotal(res.total);
+      setActionError(null);
     } catch (error) {
       console.error('加载知识库列表失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -42,10 +51,12 @@ export default function KnowledgeList() {
   const handleDelete = async () => {
     if (!kbToDelete) return;
     try {
+      setActionError(null);
       await knowledgeService.deleteKnowledgeBase(kbToDelete);
       loadKBs();
     } catch (error) {
       console.error('删除失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setDeleteDialogOpen(false);
       setKbToDelete(null);
@@ -69,14 +80,21 @@ export default function KnowledgeList() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">知识库管理</h1>
           <p className="text-muted-foreground mt-1">管理RAG知识库和文档</p>
         </div>
-        <Button onClick={() => navigate('/knowledge/create')}>
-          <Plus className="h-4 w-4 mr-2" />创建知识库
-        </Button>
+        {hasPermission(PERMISSIONS.knowledge.create) && (
+          <Button onClick={() => navigate('/knowledge/create')}>
+            <Plus className="h-4 w-4 mr-2" />创建知识库
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -146,9 +164,11 @@ export default function KnowledgeList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/knowledge/${kb.id}`)}>
                         <Settings className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setKbToDelete(kb.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.knowledge.delete) && (
+                        <Button variant="ghost" size="sm" onClick={() => { setKbToDelete(kb.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

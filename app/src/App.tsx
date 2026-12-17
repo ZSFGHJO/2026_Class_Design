@@ -1,10 +1,14 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import DashboardLayout from './layouts/DashboardLayout'
 import AuthGuard from './components/AuthGuard'
+import RequirePermission from './components/RequirePermission'
+import { AuthProvider } from './contexts/AuthContext'
+import { PERMISSIONS } from './services/permissions'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
+import Forbidden from './pages/Forbidden'
 import { AgentList, AgentCreate, AgentDetail, AgentTest, AgentVersions, AgentMonitor } from './pages/agent'
 import { ModelList, ModelProviders, ModelCreate, ModelTest } from './pages/model'
 import { PromptList, PromptCreate, PromptVersions } from './pages/prompt'
@@ -20,63 +24,75 @@ function App() {
       <Routes>
         {/* Login Route - Outside DashboardLayout */}
         <Route path="/login" element={<Login />} />
-        
-        {/* Main App Routes - Inside DashboardLayout, protected by AuthGuard */}
-        <Route path="/" element={<AuthGuard><DashboardLayout /></AuthGuard>}>
+
+        {/* Main App Routes - Inside DashboardLayout, protected by AuthGuard + AuthProvider */}
+        <Route
+          path="/"
+          element={
+            <AuthProvider>
+              <AuthGuard>
+                <DashboardLayout />
+              </AuthGuard>
+            </AuthProvider>
+          }
+        >
           <Route index element={<Dashboard />} />
-          
+
           {/* User Routes */}
           <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
-          
+
+          {/* Forbidden Route */}
+          <Route path="403" element={<Forbidden />} />
+
           {/* Agent Routes */}
-          <Route path="agents" element={<AgentList />} />
-          <Route path="agents/create" element={<AgentCreate />} />
-          <Route path="agents/:id" element={<AgentDetail />} />
-          <Route path="agents/:id/edit" element={<AgentCreate />} />
-          <Route path="agents/:id/test" element={<AgentTest />} />
-          <Route path="agents/:id/versions" element={<AgentVersions />} />
-          <Route path="agents/:id/monitor" element={<AgentMonitor />} />
-          
+          <Route path="agents" element={<RequirePermission permission={PERMISSIONS.agent.list}><AgentList /></RequirePermission>} />
+          <Route path="agents/create" element={<RequirePermission permission={PERMISSIONS.agent.create}><AgentCreate /></RequirePermission>} />
+          <Route path="agents/:id" element={<RequirePermission permission={PERMISSIONS.agent.list}><AgentDetail /></RequirePermission>} />
+          <Route path="agents/:id/edit" element={<RequirePermission permission={PERMISSIONS.agent.update}><AgentCreate /></RequirePermission>} />
+          <Route path="agents/:id/test" element={<RequirePermission permission={PERMISSIONS.agent.list}><AgentTest /></RequirePermission>} />
+          <Route path="agents/:id/versions" element={<RequirePermission permission={PERMISSIONS.agent.list}><AgentVersions /></RequirePermission>} />
+          <Route path="agents/:id/monitor" element={<RequirePermission permission={PERMISSIONS.agent.list}><AgentMonitor /></RequirePermission>} />
+
           {/* Model Routes */}
-          <Route path="models" element={<ModelList />} />
-          <Route path="models/create" element={<ModelCreate />} />
-          <Route path="models/:id/edit" element={<ModelCreate />} />
-          <Route path="models/:id/test" element={<ModelTest />} />
-          <Route path="models/providers" element={<ModelProviders />} />
-          
+          <Route path="models" element={<RequirePermission permission={PERMISSIONS.model.list}><ModelList /></RequirePermission>} />
+          <Route path="models/create" element={<RequirePermission permission={PERMISSIONS.model.create}><ModelCreate /></RequirePermission>} />
+          <Route path="models/:id/edit" element={<RequirePermission permission={PERMISSIONS.model.update}><ModelCreate /></RequirePermission>} />
+          <Route path="models/:id/test" element={<RequirePermission permission={PERMISSIONS.model.list}><ModelTest /></RequirePermission>} />
+          <Route path="models/providers" element={<RequirePermission permission={PERMISSIONS.provider.list}><ModelProviders /></RequirePermission>} />
+
           {/* Prompt Routes */}
-          <Route path="prompts" element={<PromptList />} />
-          <Route path="prompts/create" element={<PromptCreate />} />
-          <Route path="prompts/:id/edit" element={<PromptCreate />} />
-          <Route path="prompts/:id/versions" element={<PromptVersions />} />
-          
+          <Route path="prompts" element={<RequirePermission permission={PERMISSIONS.prompt.list}><PromptList /></RequirePermission>} />
+          <Route path="prompts/create" element={<RequirePermission permission={PERMISSIONS.prompt.create}><PromptCreate /></RequirePermission>} />
+          <Route path="prompts/:id/edit" element={<RequirePermission permission={PERMISSIONS.prompt.update}><PromptCreate /></RequirePermission>} />
+          <Route path="prompts/:id/versions" element={<RequirePermission permission={PERMISSIONS.prompt.list}><PromptVersions /></RequirePermission>} />
+
           {/* Knowledge Routes */}
-          <Route path="knowledge" element={<KnowledgeList />} />
-          <Route path="knowledge/create" element={<KnowledgeCreate />} />
-          <Route path="knowledge/:id" element={<KnowledgeDetail />} />
-          <Route path="knowledge/:id/documents" element={<KnowledgeDocuments />} />
-          <Route path="knowledge/:id/segments" element={<KnowledgeSegments />} />
-          <Route path="knowledge/:id/test" element={<KnowledgeTest />} />
-          
+          <Route path="knowledge" element={<RequirePermission permission={PERMISSIONS.knowledge.list}><KnowledgeList /></RequirePermission>} />
+          <Route path="knowledge/create" element={<RequirePermission permission={PERMISSIONS.knowledge.create}><KnowledgeCreate /></RequirePermission>} />
+          <Route path="knowledge/:id" element={<RequirePermission permission={PERMISSIONS.knowledge.list}><KnowledgeDetail /></RequirePermission>} />
+          <Route path="knowledge/:id/documents" element={<RequirePermission permission={PERMISSIONS.knowledge.list}><KnowledgeDocuments /></RequirePermission>} />
+          <Route path="knowledge/:id/segments" element={<RequirePermission permission={PERMISSIONS.knowledge.list}><KnowledgeSegments /></RequirePermission>} />
+          <Route path="knowledge/:id/test" element={<RequirePermission permission={PERMISSIONS.knowledge.test}><KnowledgeTest /></RequirePermission>} />
+
           {/* Tool Routes */}
-          <Route path="tools" element={<ToolList />} />
-          <Route path="tools/create" element={<ToolCreate />} />
-          <Route path="tools/:id" element={<ToolDetail />} />
-          
+          <Route path="tools" element={<RequirePermission permission={PERMISSIONS.tool.list}><ToolList /></RequirePermission>} />
+          <Route path="tools/create" element={<RequirePermission permission={PERMISSIONS.tool.create}><ToolCreate /></RequirePermission>} />
+          <Route path="tools/:id" element={<RequirePermission permission={PERMISSIONS.tool.list}><ToolDetail /></RequirePermission>} />
+
           {/* Conversation Routes */}
           <Route path="conversations" element={<ConversationList />} />
           <Route path="conversations/:id" element={<ConversationDetail />} />
-          
+
           {/* Analytics Routes */}
           <Route path="analytics" element={<AnalyticsUsage />} />
           <Route path="analytics/costs" element={<AnalyticsCosts />} />
           <Route path="analytics/evaluation" element={<AnalyticsEvaluation />} />
-          
+
           {/* System Routes */}
-          <Route path="system/users" element={<SystemUsers />} />
-          <Route path="system/roles" element={<SystemRoles />} />
-          <Route path="system/permissions" element={<SystemPermissions />} />
+          <Route path="system/users" element={<RequirePermission permission={PERMISSIONS.user.list}><SystemUsers /></RequirePermission>} />
+          <Route path="system/roles" element={<RequirePermission permission={PERMISSIONS.role.list}><SystemRoles /></RequirePermission>} />
+          <Route path="system/permissions" element={<RequirePermission permission={PERMISSIONS.permission.list}><SystemPermissions /></RequirePermission>} />
           <Route path="system/api-keys" element={<SystemApiKeys />} />
           <Route path="system/audit" element={<SystemAudit />} />
           <Route path="system/alerts" element={<SystemAlerts />} />

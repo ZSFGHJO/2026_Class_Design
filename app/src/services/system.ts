@@ -14,3 +14,4 @@ export type {
   BackendPermission,
   PageResult,
 } from './api/system'
+export type { CurrentUser } from './api/auth'

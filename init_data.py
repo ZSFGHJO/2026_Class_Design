@@ -1,8 +1,14 @@
 import asyncio
 from datetime import datetime
-from sqlalchemy import func, select, insert as sa_insert
+from sqlalchemy import delete, func, select, insert as sa_insert
 
 from src.core.base_model import Base
+from src.core.permissions import (
+    ALL_PERMISSION_CODES,
+    LEGACY_WILDCARD_CODES,
+    PERMISSION_DEFS,
+    ROLE_DEFAULT_PERMISSIONS,
+)
 from src.infra.database import AsyncSessionLocal, engine
 from src.modules.user.model import User, user_roles
 from src.modules.role.model import Role, role_permissions
@@ -28,22 +34,8 @@ ROLE_DEFS = [
     ("operator", "运营人员", "日常业务操作人员"),
 ]
 
-PERM_DEFS = [
-    ("user:list", "查看用户", "用户列表与详情查询"),
-    ("user:create", "创建用户", ""),
-    ("user:update", "修改用户", ""),
-    ("user:delete", "删除用户", ""),
-    ("role:list", "查看角色", ""),
-    ("role:assign", "分配角色", ""),
-    ("permission:list", "查看权限", ""),
-    ("agent:*", "Agent管理", "Agent 的增删改查与版本管理"),
-    ("model:*", "模型管理", ""),
-    ("prompt:*", "Prompt管理", ""),
-    ("knowledge:*", "知识库管理", ""),
-    ("tool:*", "工具管理", ""),
-]
-
 ADMIN_CREDENTIALS = ("admin", "123456", "admin@example.com")
+OPERATOR_CREDENTIALS = ("operator", "123456", "operator@example.com")
 
 
 # ==================== 业务演示数据 ====================
@@ -455,42 +447,98 @@ async def _count(db, model) -> int:
     return (await db.execute(select(func.count()).select_from(model))).scalar() or 0
 
 
+async def sync_permissions(db, roles: dict[str, Role]) -> None:
+    """幂等同步权限清单与内置角色默认权限"""
+    # 1. 清理旧版通配符权限码及其角色关联（SQLite 未开启外键级联，必须显式删除关联）
+    legacy_ids = list(
+        (await db.scalars(select(Permission.id).where(Permission.code.in_(LEGACY_WILDCARD_CODES)))).all()
+    )
+    if legacy_ids:
+        await db.execute(delete(role_permissions).where(role_permissions.c.permission_id.in_(legacy_ids)))
+        await db.execute(delete(Permission).where(Permission.id.in_(legacy_ids)))
+        await db.flush()
+
+    # 2. 按唯一权限码清单补齐/更新权限
+    existing = {p.code: p for p in (await db.scalars(select(Permission))).all()}
+    for code, name, description in PERMISSION_DEFS:
+        perm = existing.get(code)
+        if perm is None:
+            db.add(Permission(code=code, name=name, description=description or None))
+        else:
+            perm.name = name
+            perm.description = description or None
+    await db.flush()
+
+    # 3. 为内置角色补齐默认权限（只增不减，不回收管理员额外授予的权限）
+    perm_id_map = {
+        code: pid for code, pid in (await db.execute(select(Permission.code, Permission.id))).all()
+    }
+    for role_code, default_codes in ROLE_DEFAULT_PERMISSIONS.items():
+        role = roles.get(role_code)
+        if role is None:
+            continue
+        linked_ids = set(
+            (await db.scalars(
+                select(role_permissions.c.permission_id).where(role_permissions.c.role_id == role.id)
+            )).all()
+        )
+        for code in default_codes:
+            pid = perm_id_map.get(code)
+            if pid is not None and pid not in linked_ids:
+                await db.execute(sa_insert(role_permissions).values(role_id=role.id, permission_id=pid))
+                linked_ids.add(pid)
+    await db.flush()
+
+    # 角色权限集合已通过 Core 语句改动，刷新会话中缓存的关联，避免后续读取到旧权限
+    for role in roles.values():
+        await db.refresh(role, ["permissions"])
+
+
 async def seed_auth(db) -> None:
-    """初始化用户/角色/权限"""
-    if await _count(db, User):
-        return
+    """幂等同步用户/角色/权限"""
     roles: dict[str, Role] = {}
     for code, name, desc in ROLE_DEFS:
-        role = Role(code=code, name=name, description=desc)
-        db.add(role)
+        role = await db.scalar(select(Role).where(Role.code == code))
+        if role is None:
+            role = Role(code=code, name=name, description=desc)
+            db.add(role)
         roles[code] = role
     await db.flush()
 
-    for code, name, desc in PERM_DEFS:
-        db.add(Permission(code=code, name=name, description=desc or None))
+    await sync_permissions(db, roles)
+
+    admin_username, admin_password, admin_email = ADMIN_CREDENTIALS
+    admin_user = await db.scalar(select(User).where(User.username == admin_username))
+    if admin_user is None:
+        admin_user = User(
+            username=admin_username,
+            email=admin_email,
+            hashed_password=hash_password(admin_password),
+            is_superuser=True,
+        )
+        db.add(admin_user)
+        await db.flush()
+        await db.execute(sa_insert(user_roles).values(user_id=admin_user.id, role_id=roles["admin"].id))
+        print(f"[auth] 创建用户 [{admin_username}/{admin_password}]")
+
+    op_username, op_password, op_email = OPERATOR_CREDENTIALS
+    operator_user = await db.scalar(select(User).where(User.username == op_username))
+    if operator_user is None:
+        operator_user = User(
+            username=op_username,
+            email=op_email,
+            hashed_password=hash_password(op_password),
+            is_superuser=False,
+        )
+        db.add(operator_user)
+        await db.flush()
+        await db.execute(sa_insert(user_roles).values(user_id=operator_user.id, role_id=roles["operator"].id))
+        print(f"[auth] 创建用户 [{op_username}/{op_password}]")
+
     await db.flush()
-
-    viewer_perms = {"user:list", "role:list", "permission:list"}
-    perm_rows = (await db.execute(select(Permission.code, Permission.id))).all()
-    perm_id_map = {row[0]: row[1] for row in perm_rows}
-    for code, name, _ in ROLE_DEFS:
-        rid = roles[code].id
-        for pcode, _, _ in PERM_DEFS:
-            if code == "admin" or pcode in viewer_perms:
-                pid = perm_id_map[pcode]
-                await db.execute(sa_insert(role_permissions).values(role_id=rid, permission_id=pid))
-
-    username, password, email = ADMIN_CREDENTIALS
-    admin_user = User(
-        username=username,
-        email=email,
-        hashed_password=hash_password(password),
-        is_superuser=True,
+    print(
+        f"[auth] 同步完成：角色 {len(ROLE_DEFS)}, 权限 {len(ALL_PERMISSION_CODES)}"
     )
-    db.add(admin_user)
-    await db.flush()
-    await db.execute(sa_insert(user_roles).values(user_id=admin_user.id, role_id=roles["admin"].id))
-    print(f"[auth] 创建用户 [{username}/{password}], 角色 {len(ROLE_DEFS)}, 权限 {len(PERM_DEFS)}")
 
 
 async def seed_providers_and_models(db) -> None:

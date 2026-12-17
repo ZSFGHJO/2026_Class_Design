@@ -9,12 +9,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { modelService } from '@/services/model';
 import type { ModelRead } from '@/services/model';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function ModelList() {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [models, setModels] = useState<ModelRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -22,6 +28,7 @@ export default function ModelList() {
   const [page, setPage] = useState(1);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [modelToDelete, setModelToDelete] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => { setPage(1); }, [search]);
   useEffect(() => { loadModels(); }, [page, search]);
@@ -32,8 +39,10 @@ export default function ModelList() {
       const res = await modelService.getModels({ page, page_size: PAGE_SIZE, keyword: search || undefined });
       setModels(res.items);
       setTotal(res.total);
+      setActionError(null);
     } catch (error) {
       console.error('加载模型列表失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -42,10 +51,12 @@ export default function ModelList() {
   const handleDelete = async () => {
     if (!modelToDelete) return;
     try {
+      setActionError(null);
       await modelService.deleteModel(modelToDelete);
       loadModels();
     } catch (error) {
       console.error('删除失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setDeleteDialogOpen(false);
       setModelToDelete(null);
@@ -64,18 +75,27 @@ export default function ModelList() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">模型管理</h1>
           <p className="text-muted-foreground mt-1">管理和配置AI模型</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate('/models/providers')}>
-            <Settings className="mr-2 h-4 w-4" />供应商管理
-          </Button>
-          <Button onClick={() => navigate('/models/create')}>
-            <Plus className="mr-2 h-4 w-4" />添加模型
-          </Button>
+          {hasPermission(PERMISSIONS.provider.list) && (
+            <Button variant="outline" onClick={() => navigate('/models/providers')}>
+              <Settings className="mr-2 h-4 w-4" />供应商管理
+            </Button>
+          )}
+          {hasPermission(PERMISSIONS.model.create) && (
+            <Button onClick={() => navigate('/models/create')}>
+              <Plus className="mr-2 h-4 w-4" />添加模型
+            </Button>
+          )}
         </div>
       </div>
 
@@ -150,12 +170,16 @@ export default function ModelList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/test`)}>
                         <MessageSquare className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.model.update) && (
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.model.delete) && (
+                        <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

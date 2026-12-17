@@ -10,13 +10,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, DocumentRead, SegmentRead } from '@/services/knowledge';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function KnowledgeDocuments() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const kbId = Number(id);
 
   const [kb, setKb] = useState<KnowledgeBaseRead | null>(null);
@@ -27,6 +33,8 @@ export default function KnowledgeDocuments() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [uploading, setUploading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // 分段抽屉
   const [segDrawerOpen, setSegDrawerOpen] = useState(false);
@@ -42,6 +50,7 @@ export default function KnowledgeDocuments() {
   }, [segDrawerOpen, segDoc, segPage]);
 
   const loadData = async () => {
+    setLoadError(null);
     try {
       setLoading(true);
       const [kbData, docsData] = await Promise.all([
@@ -53,18 +62,25 @@ export default function KnowledgeDocuments() {
       if (statusFilter !== 'all') items = items.filter(d => d.status === statusFilter);
       setDocuments(items);
       setTotal(docsData.total);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setLoadError(getErrorMessage(e));
+    }
     finally { setLoading(false); }
   };
 
   const loadSegments = async () => {
     if (!segDoc) return;
+    setLoadError(null);
     try {
       setSegLoading(true);
       const res = await knowledgeService.getDocumentSegments(kbId, segDoc.id, { page: segPage, page_size: PAGE_SIZE });
       setSegments(res.items);
       setSegTotal(res.total);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setLoadError(getErrorMessage(e));
+    }
     finally { setSegLoading(false); }
   };
 
@@ -72,28 +88,40 @@ export default function KnowledgeDocuments() {
     const files = e.target.files;
     if (!files?.length) return;
     try {
+      setActionError(null);
       setUploading(true);
       for (const file of Array.from(files)) {
         await knowledgeService.uploadDocument(kbId, file);
       }
       loadData();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
     finally { setUploading(false); e.target.value = ''; }
   };
 
   const handleDelete = async (docId: number) => {
     if (!confirm('确定要删除这个文档吗？此操作不可恢复！')) return;
     try {
+      setActionError(null);
       await knowledgeService.deleteDocument(kbId, docId);
       loadData();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
   };
 
   const handleRetry = async (docId: number) => {
     try {
+      setActionError(null);
       await knowledgeService.retryDocument(kbId, docId);
       loadData();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
   };
 
   const openSegDrawer = (doc: DocumentRead) => {
@@ -113,7 +141,19 @@ export default function KnowledgeDocuments() {
     return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
   };
 
-  if (!kb) return <div className="p-6">加载中...</div>;
+  if (!kb) {
+    return (
+      <div className="p-6 space-y-4">
+        {loadError ? (
+          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {loadError}
+          </div>
+        ) : (
+          <p>加载中...</p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -128,13 +168,28 @@ export default function KnowledgeDocuments() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <input type="file" id="file-upload" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
-          <Button onClick={() => document.getElementById('file-upload')?.click()} disabled={uploading}>
-            {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
-            {uploading ? '上传中...' : '上传文档'}
-          </Button>
+          {hasPermission(PERMISSIONS.knowledge.upload) && (
+            <>
+              <input type="file" id="file-upload" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
+              <Button onClick={() => document.getElementById('file-upload')?.click()} disabled={uploading}>
+                {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
+                {uploading ? '上传中...' : '上传文档'}
+              </Button>
+            </>
+          )}
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 shrink-0 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
+      {loadError && (
+        <div role="alert" className="mx-6 mt-3 shrink-0 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {loadError}
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
         <Card>
@@ -192,14 +247,16 @@ export default function KnowledgeDocuments() {
                         <Button variant="ghost" size="sm" title="查看分段" onClick={() => openSegDrawer(doc)} disabled={doc.status !== 'completed'}>
                           <Eye className="h-4 w-4" />
                         </Button>
-                        {doc.status === 'failed' && (
+                        {doc.status === 'failed' && hasPermission(PERMISSIONS.knowledge.retry) && (
                           <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
                             <RefreshCw className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button variant="ghost" size="sm" title="删除" onClick={() => handleDelete(doc.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {hasPermission(PERMISSIONS.knowledge.delete) && (
+                          <Button variant="ghost" size="sm" title="删除" onClick={() => handleDelete(doc.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

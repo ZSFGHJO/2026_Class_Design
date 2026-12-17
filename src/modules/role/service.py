@@ -44,6 +44,8 @@ class RoleService:
         return role
 
     async def delete_role(self, role_id: int) -> None:
+        # 先显式清理角色关联（SQLite 未开启外键级联），再删除角色
+        await self.repo.delete_role_links(role_id)
         await self.repo.delete_by_id(role_id)
         return None
 

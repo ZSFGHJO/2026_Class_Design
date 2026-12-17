@@ -29,3 +29,23 @@ class UserWithRolesRead(BaseModel):
 
 class UserAssignRoles(BaseModel):
     role_ids: list[int]
+
+
+class RoleBrief(BaseModel):
+    id: int
+    code: str
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
+class CurrentUserRead(BaseModel):
+    id: int
+    username: str
+    email: str
+    is_active: bool
+    is_superuser: bool
+    roles: list[RoleBrief]
+    permissions: list[str]
+
+    model_config = {"from_attributes": True}

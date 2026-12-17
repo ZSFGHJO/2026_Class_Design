@@ -53,14 +53,12 @@ class PermissionService:
 
 
     async def delete_permission(self, permission_id: int) -> None:
-        # # 1. 查找权限，不存在抛异常
-        # perm = await self.get_permission(permission_id)
-        #
-        # # 2. 调用 repo.delete()
-        # await self.repo.delete(perm)
-        # 直接删除
-        #
-        await self.repo.delete_by_id(permission_id)
+        # 1. 查找权限，不存在抛异常
+        perm = await self.get_permission(permission_id)
+
+        # 2. 先显式清理角色关联（SQLite 未开启外键级联），再删除权限
+        await self.repo.delete_role_links(perm.id)
+        await self.repo.delete_by_id(perm.id)
 
     async def search_page(self, offset: int,
                           limit: int,

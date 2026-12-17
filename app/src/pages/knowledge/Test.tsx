@@ -10,6 +10,9 @@ import { Loader2, Search } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, RetrievalTestResult } from '@/services/knowledge';
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function KnowledgeTest() {
   const { id } = useParams<{ id: string }>();
   const kbId = Number(id);
@@ -23,6 +26,7 @@ export default function KnowledgeTest() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     knowledgeService.getKnowledgeBase(kbId).then(data => {
@@ -30,12 +34,16 @@ export default function KnowledgeTest() {
       setStrategy(data.retrieval_strategy);
       setTopK(data.top_k);
       setThreshold(data.similarity_threshold);
-    }).catch(console.error);
+    }).catch((e) => {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    });
   }, [kbId]);
 
   const handleSearch = async () => {
     if (!query.trim()) return;
     try {
+      setActionError(null);
       setLoading(true);
       const start = Date.now();
       const res = await knowledgeService.testRetrieval(kbId, {
@@ -47,7 +55,10 @@ export default function KnowledgeTest() {
       setElapsed(Date.now() - start);
       setResults(res);
       setSearched(true);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
     finally { setLoading(false); }
   };
 
@@ -57,6 +68,12 @@ export default function KnowledgeTest() {
         <h1 className="text-xl font-bold">检索测试</h1>
         <p className="text-xs text-muted-foreground">{kb?.name}</p>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 shrink-0 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       <div className="flex-1 overflow-hidden grid grid-cols-2 gap-0">
         {/* 左：查询配置 */}

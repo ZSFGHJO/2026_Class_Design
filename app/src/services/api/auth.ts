@@ -1,5 +1,5 @@
 import { API_BASE } from '../config'
-import { tokenStorage } from './client'
+import { apiClient, tokenStorage } from './client'
 
 export interface LoginRequest {
   username: string
@@ -16,6 +16,16 @@ export interface TokenResponse {
 export interface CaptchaResponse {
   key: string
   image: string // base64
+}
+
+export interface CurrentUser {
+  id: number
+  username: string
+  email: string
+  is_active: boolean
+  is_superuser: boolean
+  roles: { id: number; code: string; name: string }[]
+  permissions: string[]
 }
 
 const RAW_BASE = API_BASE
@@ -51,6 +61,10 @@ export const apiAuthService = {
     const result = await rawPost<TokenResponse>('/auth/login', data)
     tokenStorage.set(result.access_token)
     return result
+  },
+
+  async getCurrentUser(): Promise<CurrentUser> {
+    return apiClient.get<CurrentUser>('/users/me')
   },
 
   logout() {

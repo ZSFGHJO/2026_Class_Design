@@ -1,4 +1,5 @@
 import { apiClient } from './client'
+import type { CurrentUser } from './auth'
 
 // ---- 后端真实类型 ----
 export interface BackendUser {
@@ -56,7 +57,7 @@ export const apiSystemService = {
     return apiClient.put(`/users/${userId}/roles`, { role_ids: roleIds })
   },
 
-  async getCurrentUser(): Promise<BackendUser> {
+  async getCurrentUser(): Promise<CurrentUser> {
     return apiClient.get('/users/me')
   },
 

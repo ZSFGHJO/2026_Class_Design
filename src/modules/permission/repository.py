@@ -2,7 +2,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.base_repository import BaseRepository
 from src.modules.permission.model import Permission
-from sqlalchemy import select
+from src.modules.role.model import role_permissions
+from sqlalchemy import delete, select
 
 
 class PermissionRepository(BaseRepository[Permission]):
@@ -19,6 +20,15 @@ class PermissionRepository(BaseRepository[Permission]):
     async def get_by_ids(self, ids: list[int]) -> list[Permission]:
         result = await self.db.scalars(select(Permission).where(Permission.id.in_(ids)))
         return result.all()
+
+    async def get_all_codes(self) -> list[str]:
+        result = await self.db.scalars(select(Permission.code).order_by(Permission.id))
+        return list(result.all())
+
+    async def delete_role_links(self, permission_id: int) -> None:
+        await self.db.execute(
+            delete(role_permissions).where(role_permissions.c.permission_id == permission_id)
+        )
 
         # 分页搜索
 

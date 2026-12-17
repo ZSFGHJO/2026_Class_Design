@@ -7,14 +7,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { promptService } from '@/services/prompt';
 import type { PromptVersionRead } from '@/services/prompt';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
 
 export default function PromptVersions() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [versions, setVersions] = useState<PromptVersionRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [rolling, setRolling] = useState<number | null>(null);
   const [selected, setSelected] = useState<PromptVersionRead | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) loadVersions();
@@ -25,8 +32,10 @@ export default function PromptVersions() {
       setLoading(true);
       const data = await promptService.getPromptVersions(Number(id));
       setVersions(data);
+      setActionError(null);
     } catch (error) {
       console.error('加载版本失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -35,11 +44,13 @@ export default function PromptVersions() {
   const handleRollback = async (version: string, versionId: number) => {
     if (!confirm(`确认回滚到版本 ${version}？`)) return;
     try {
+      setActionError(null);
       setRolling(versionId);
       await promptService.rollbackPrompt(Number(id), version);
       await loadVersions();
     } catch (error) {
       console.error('回滚失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setRolling(null);
     }
@@ -47,6 +58,11 @@ export default function PromptVersions() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => navigate('/prompts')}>
           <ArrowLeft className="h-4 w-4 mr-2" />返回
@@ -90,7 +106,7 @@ export default function PromptVersions() {
                         {v.is_current ? <Badge>当前</Badge> : <Badge variant="outline">历史</Badge>}
                       </TableCell>
                       <TableCell>
-                        {!v.is_current && (
+                        {!v.is_current && hasPermission(PERMISSIONS.prompt.rollback) && (
                           <Button
                             variant="ghost"
                             size="sm"

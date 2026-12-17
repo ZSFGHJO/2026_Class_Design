@@ -18,13 +18,19 @@ import {
 import { Upload, FileText, Trash2, Eye, RefreshCw, CheckCircle, AlertCircle, Loader2, Save, TestTube } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, DocumentRead, SegmentRead, KnowledgeBaseConfig } from '@/services/knowledge';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function KnowledgeDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const kbId = Number(id);
 
   const [kb, setKb] = useState<KnowledgeBaseRead | null>(null);
@@ -34,6 +40,8 @@ export default function KnowledgeDetail() {
   const [uploading, setUploading] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [docToDelete, setDocToDelete] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // 分段抽屉
   const [segDrawerOpen, setSegDrawerOpen] = useState(false);
@@ -54,6 +62,7 @@ export default function KnowledgeDetail() {
   }, [segDrawerOpen, segDoc, segPage]);
 
   const loadKb = async () => {
+    setLoadError(null);
     try {
       const data = await knowledgeService.getKnowledgeBase(kbId);
       setKb(data);
@@ -66,25 +75,36 @@ export default function KnowledgeDetail() {
         top_k: data.top_k,
         similarity_threshold: data.similarity_threshold,
       });
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setLoadError(getErrorMessage(e));
+    }
   };
 
   const loadDocuments = async () => {
+    setLoadError(null);
     try {
       const res = await knowledgeService.getDocuments(kbId, { page: docPage, page_size: PAGE_SIZE });
       setDocuments(res.items);
       setDocTotal(res.total);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setLoadError(getErrorMessage(e));
+    }
   };
 
   const loadSegments = async () => {
     if (!segDoc) return;
+    setLoadError(null);
     try {
       setSegLoading(true);
       const res = await knowledgeService.getDocumentSegments(kbId, segDoc.id, { page: segPage, page_size: PAGE_SIZE });
       setSegments(res.items);
       setSegTotal(res.total);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setLoadError(getErrorMessage(e));
+    }
     finally { setSegLoading(false); }
   };
 
@@ -92,31 +112,43 @@ export default function KnowledgeDetail() {
     const files = e.target.files;
     if (!files?.length) return;
     try {
+      setActionError(null);
       setUploading(true);
       for (const file of Array.from(files)) {
         await knowledgeService.uploadDocument(kbId, file);
       }
       loadDocuments();
       loadKb();
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error(err);
+      setActionError(getErrorMessage(err));
+    }
     finally { setUploading(false); e.target.value = ''; }
   };
 
   const handleDelete = async () => {
     if (!docToDelete) return;
     try {
+      setActionError(null);
       await knowledgeService.deleteDocument(kbId, docToDelete);
       loadDocuments();
       loadKb();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
     finally { setDeleteDialogOpen(false); setDocToDelete(null); }
   };
 
   const handleRetry = async (docId: number) => {
     try {
+      setActionError(null);
       await knowledgeService.retryDocument(kbId, docId);
       loadDocuments();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
   };
 
   const openSegDrawer = (doc: DocumentRead) => {
@@ -127,11 +159,15 @@ export default function KnowledgeDetail() {
 
   const handleSaveConfig = async () => {
     try {
+      setActionError(null);
       setConfigSaving(true);
       const updated = await knowledgeService.updateKnowledgeBaseConfig(kbId, configForm);
       setKb(updated);
       alert('配置已保存');
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      setActionError(getErrorMessage(e));
+    }
     finally { setConfigSaving(false); }
   };
 
@@ -153,7 +189,19 @@ export default function KnowledgeDetail() {
     return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
   };
 
-  if (!kb) return <div className="flex items-center justify-center h-full"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (!kb) {
+    return (
+      <div className="p-6 space-y-4">
+        {loadError ? (
+          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {loadError}
+          </div>
+        ) : (
+          <div className="flex items-center justify-center h-full"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -164,16 +212,33 @@ export default function KnowledgeDetail() {
           <p className="text-xs text-muted-foreground">{kb.description}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate(`/knowledge/${kbId}/test`)}>
-            <TestTube className="h-4 w-4 mr-1" />检索测试
-          </Button>
-          <input id="doc-upload" type="file" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
-          <Button size="sm" disabled={uploading} onClick={() => document.getElementById('doc-upload')?.click()}>
-            {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
-            {uploading ? '上传中...' : '上传文档'}
-          </Button>
+          {hasPermission(PERMISSIONS.knowledge.test) && (
+            <Button variant="outline" size="sm" onClick={() => navigate(`/knowledge/${kbId}/test`)}>
+              <TestTube className="h-4 w-4 mr-1" />检索测试
+            </Button>
+          )}
+          {hasPermission(PERMISSIONS.knowledge.upload) && (
+            <>
+              <input id="doc-upload" type="file" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
+              <Button size="sm" disabled={uploading} onClick={() => document.getElementById('doc-upload')?.click()}>
+                {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
+                {uploading ? '上传中...' : '上传文档'}
+              </Button>
+            </>
+          )}
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 shrink-0 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
+      {loadError && (
+        <div role="alert" className="mx-6 mt-3 shrink-0 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {loadError}
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex-1 overflow-hidden flex flex-col">
@@ -229,14 +294,16 @@ export default function KnowledgeDetail() {
                             <Button variant="ghost" size="sm" title="查看分段" onClick={() => openSegDrawer(doc)} disabled={doc.status !== 'completed'}>
                               <Eye className="h-4 w-4" />
                             </Button>
-                            {doc.status === 'failed' && (
+                            {doc.status === 'failed' && hasPermission(PERMISSIONS.knowledge.retry) && (
                               <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
                                 <RefreshCw className="h-4 w-4" />
                               </Button>
                             )}
-                            <Button variant="ghost" size="sm" title="删除" onClick={() => { setDocToDelete(doc.id); setDeleteDialogOpen(true); }}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            {hasPermission(PERMISSIONS.knowledge.delete) && (
+                              <Button variant="ghost" size="sm" title="删除" onClick={() => { setDocToDelete(doc.id); setDeleteDialogOpen(true); }}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>
@@ -355,10 +422,12 @@ export default function KnowledgeDetail() {
                     </div>
                   </CardContent>
                 </Card>
-                <Button onClick={handleSaveConfig} disabled={configSaving}>
-                  {configSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-                  保存配置
-                </Button>
+                {hasPermission(PERMISSIONS.knowledge.update) && (
+                  <Button onClick={handleSaveConfig} disabled={configSaving}>
+                    {configSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                    保存配置
+                  </Button>
+                )}
               </div>
             </div>
           </TabsContent>

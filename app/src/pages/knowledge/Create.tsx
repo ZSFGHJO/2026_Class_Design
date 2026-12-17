@@ -8,9 +8,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { knowledgeService } from '@/services/knowledge';
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function KnowledgeCreate() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -29,11 +33,13 @@ export default function KnowledgeCreate() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      setActionError(null);
       setLoading(true);
       const kb = await knowledgeService.createKnowledgeBase(formData);
       navigate(`/knowledge/${kb.id}`);
     } catch (error) {
       console.error('创建知识库失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -53,6 +59,12 @@ export default function KnowledgeCreate() {
           </Button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 shrink-0 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
 
       <form id="kb-form" onSubmit={handleSubmit} className="flex-1 overflow-hidden grid grid-cols-2 gap-0">
         {/* 左栏：基本信息 + Embedding */}

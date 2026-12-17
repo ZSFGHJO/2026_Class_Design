@@ -7,13 +7,20 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { agentService } from '@/services/agent';
 import type { AgentRead, AgentVersionRead } from '@/services/agent';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
 
 export default function AgentDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [agent, setAgent] = useState<AgentRead | null>(null);
   const [versions, setVersions] = useState<AgentVersionRead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) loadAgent();
@@ -26,8 +33,10 @@ export default function AgentDetail() {
       setAgent(agentData);
       const versionData = await agentService.getAgentVersions(Number(id));
       setVersions(versionData);
+      setActionError(null);
     } catch (error) {
       console.error('加载Agent失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -36,6 +45,7 @@ export default function AgentDetail() {
   const handleToggleStatus = async () => {
     if (!agent) return;
     try {
+      setActionError(null);
       if (agent.status === 'active') {
         await agentService.stopAgent(agent.id);
       } else {
@@ -44,11 +54,24 @@ export default function AgentDetail() {
       loadAgent();
     } catch (error) {
       console.error('操作失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
-  if (loading || !agent) {
+  if (loading) {
     return <div className="p-6">加载中...</div>;
+  }
+
+  if (!agent) {
+    return (
+      <div className="p-6 space-y-4">
+        {actionError && (
+          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {actionError}
+          </div>
+        )}
+      </div>
+    );
   }
 
   const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -60,6 +83,11 @@ export default function AgentDetail() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => navigate('/agents')}>
@@ -74,16 +102,20 @@ export default function AgentDetail() {
           <Badge variant={statusVariants[agent.status] ?? 'outline'}>
             {statusLabels[agent.status] ?? agent.status}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
-            <Edit className="h-4 w-4 mr-2" />编辑
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleToggleStatus}>
-            {agent.status === 'active' ? (
-              <><Pause className="h-4 w-4 mr-2" />停止</>
-            ) : (
-              <><Play className="h-4 w-4 mr-2" />启动</>
-            )}
-          </Button>
+          {hasPermission(PERMISSIONS.agent.update) && (
+            <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
+              <Edit className="h-4 w-4 mr-2" />编辑
+            </Button>
+          )}
+          {hasPermission(PERMISSIONS.agent.status) && (
+            <Button variant="outline" size="sm" onClick={handleToggleStatus}>
+              {agent.status === 'active' ? (
+                <><Pause className="h-4 w-4 mr-2" />停止</>
+              ) : (
+                <><Play className="h-4 w-4 mr-2" />启动</>
+              )}
+            </Button>
+          )}
         </div>
       </div>
 

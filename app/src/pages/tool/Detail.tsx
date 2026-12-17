@@ -10,15 +10,22 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toolService } from '@/services/tool';
 import type { ToolRead } from '@/services/tool';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
 
 export default function ToolDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [tool, setTool] = useState<ToolRead | null>(null);
   const [loading, setLoading] = useState(true);
   const [testInput, setTestInput] = useState('{}');
   const [testResult, setTestResult] = useState<{ success: boolean; output: any; error: string | null; latency_ms: number } | null>(null);
   const [testing, setTesting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) loadTool();
@@ -29,8 +36,10 @@ export default function ToolDetail() {
       setLoading(true);
       const data = await toolService.getTool(Number(id));
       setTool(data);
+      setActionError(null);
     } catch (error) {
       console.error('加载工具失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -38,6 +47,7 @@ export default function ToolDetail() {
 
   const handleTest = async () => {
     try {
+      setActionError(null);
       setTesting(true);
       let input: Record<string, any> = {};
       try { input = JSON.parse(testInput); } catch { alert('输入参数不是合法的JSON'); return; }
@@ -45,19 +55,37 @@ export default function ToolDetail() {
       setTestResult(result);
     } catch (error) {
       console.error('测试失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setTesting(false);
     }
   };
 
-  if (loading || !tool) {
+  if (loading) {
     return <div className="p-6">加载中...</div>;
+  }
+
+  if (!tool) {
+    return (
+      <div className="p-6 space-y-4">
+        {actionError && (
+          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {actionError}
+          </div>
+        )}
+      </div>
+    );
   }
 
   const statusVariant = tool.status === 'enabled' ? 'default' : 'secondary';
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => navigate('/tools')}>
@@ -72,7 +100,9 @@ export default function ToolDetail() {
             </div>
           </div>
         </div>
-        <Button variant="outline" onClick={() => navigate(`/tools/${id}/edit`)}>编辑</Button>
+        {hasPermission(PERMISSIONS.tool.update) && (
+          <Button variant="outline" onClick={() => navigate(`/tools/${id}/edit`)}>编辑</Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -93,7 +123,9 @@ export default function ToolDetail() {
       <Tabs defaultValue="details">
         <TabsList>
           <TabsTrigger value="details">详情</TabsTrigger>
-          <TabsTrigger value="test">测试</TabsTrigger>
+          {hasPermission(PERMISSIONS.tool.test) && (
+            <TabsTrigger value="test">测试</TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="details" className="space-y-4">
@@ -138,7 +170,8 @@ export default function ToolDetail() {
           )}
         </TabsContent>
 
-        <TabsContent value="test" className="space-y-4">
+        {hasPermission(PERMISSIONS.tool.test) && (
+          <TabsContent value="test" className="space-y-4">
           <Card>
             <CardHeader><CardTitle>参数输入 (JSON)</CardTitle></CardHeader>
             <CardContent className="space-y-4">
@@ -181,6 +214,7 @@ export default function ToolDetail() {
             </Card>
           )}
         </TabsContent>
+        )}
       </Tabs>
     </div>
   );

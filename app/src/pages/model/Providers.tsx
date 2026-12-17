@@ -9,13 +9,19 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Plus, Trash2, Zap, Edit, Eye, EyeOff } from 'lucide-react';
 import { modelService } from '@/services/model';
 import type { ProviderRead } from '@/services/model';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 5;
 
 const PROVIDER_TYPES = ['openai', 'anthropic', 'aliyun', 'azure', 'local', 'custom'];
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
+
 export default function ModelProviders() {
+  const { hasPermission } = useAuth();
   const [providers, setProviders] = useState<ProviderRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -27,6 +33,7 @@ export default function ModelProviders() {
   const [testingId, setTestingId] = useState<number | null>(null);
   const [form, setForm] = useState({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' });
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => { loadProviders(); }, [page]);
 
@@ -36,8 +43,10 @@ export default function ModelProviders() {
       const res = await modelService.getProviders({ page, page_size: PAGE_SIZE });
       setProviders(res.items);
       setTotal(res.total);
+      setActionError(null);
     } catch (error) {
       console.error('加载供应商失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -45,6 +54,7 @@ export default function ModelProviders() {
 
   const handleSubmit = async () => {
     try {
+      setActionError(null);
       if (editingProvider) {
         await modelService.updateProvider(editingProvider.id, form);
       } else {
@@ -56,10 +66,12 @@ export default function ModelProviders() {
       loadProviders();
     } catch (error) {
       console.error('保存失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
   const handleEdit = (provider: ProviderRead) => {
+    setActionError(null);
     setEditingProvider(provider);
     setForm({ name: provider.name, type: provider.type, endpoint: provider.endpoint, api_key: provider.api_key || '', description: provider.description || '' });
     setFormOpen(true);
@@ -68,10 +80,12 @@ export default function ModelProviders() {
   const handleDelete = async () => {
     if (!providerToDelete) return;
     try {
+      setActionError(null);
       await modelService.deleteProvider(providerToDelete);
       loadProviders();
     } catch (error) {
       console.error('删除失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setDeleteDialogOpen(false);
       setProviderToDelete(null);
@@ -82,9 +96,12 @@ export default function ModelProviders() {
     setTestingId(id);
     try {
       await modelService.testProviderConnection(id);
+      setActionError(null);
       alert('连接测试成功');
     } catch (error) {
-      alert('连接测试失败');
+      const message = getErrorMessage(error);
+      setActionError(message);
+      alert(message);
     } finally {
       setTestingId(null);
     }
@@ -102,14 +119,21 @@ export default function ModelProviders() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">供应商管理</h1>
           <p className="text-muted-foreground mt-1">配置和管理模型供应商</p>
         </div>
-        <Button onClick={() => { setEditingProvider(null); setForm({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' }); setFormOpen(true); }}>
-          <Plus className="mr-2 h-4 w-4" />添加供应商
-        </Button>
+        {hasPermission(PERMISSIONS.provider.create) && (
+          <Button onClick={() => { setEditingProvider(null); setForm({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' }); setFormOpen(true); }}>
+            <Plus className="mr-2 h-4 w-4" />添加供应商
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -139,15 +163,21 @@ export default function ModelProviders() {
                   <TableCell>{getStatusBadge(provider.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleTest(provider.id)} disabled={testingId === provider.id}>
-                        <Zap className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleEdit(provider)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setProviderToDelete(provider.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.provider.test) && (
+                        <Button variant="ghost" size="sm" onClick={() => handleTest(provider.id)} disabled={testingId === provider.id}>
+                          <Zap className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.provider.update) && (
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(provider)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.provider.delete) && (
+                        <Button variant="ghost" size="sm" onClick={() => { setProviderToDelete(provider.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -204,7 +234,7 @@ export default function ModelProviders() {
               <Input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="可选描述" />
             </div>
             <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setFormOpen(false)}>取消</Button>
+              <Button variant="outline" onClick={() => { setActionError(null); setFormOpen(false); setEditingProvider(null); }}>取消</Button>
               <Button onClick={handleSubmit}>保存</Button>
             </div>
           </CardContent>

@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.base_repository import BaseRepository
 from src.modules.prompt.model import Prompt, PromptVersion
@@ -25,6 +25,12 @@ class PromptRepository(BaseRepository[Prompt]):
             limit=limit,
             keyword=keyword,
             search_fields=self.SEARCH_FIELDS,
+        )
+
+    async def delete_versions(self, prompt_id: int) -> None:
+        # 显式清理 Prompt 版本（SQLite 未开启外键级联）
+        await self.db.execute(
+            delete(PromptVersion).where(PromptVersion.prompt_id == prompt_id)
         )
 
 

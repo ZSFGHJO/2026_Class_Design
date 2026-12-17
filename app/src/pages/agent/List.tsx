@@ -9,12 +9,18 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Plus, Search, Play, Pause, Settings, Trash2, Bot, Activity } from 'lucide-react'
 import { agentService } from '@/services/agent'
 import type { AgentRead } from '@/services/agent'
+import { useAuth } from '@/contexts/AuthContext'
+import { PERMISSIONS } from '@/services/permissions'
 import Pagination from '@/components/Pagination'
 
 const PAGE_SIZE = 5
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败'
+
 export default function AgentList() {
   const navigate = useNavigate()
+  const { hasPermission } = useAuth()
   const [agents, setAgents] = useState<AgentRead[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -22,6 +28,7 @@ export default function AgentList() {
   const [page, setPage] = useState(1)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [agentToDelete, setAgentToDelete] = useState<number | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => { setPage(1) }, [searchQuery])
   useEffect(() => { loadAgents() }, [page, searchQuery])
@@ -32,8 +39,10 @@ export default function AgentList() {
       const res = await agentService.getAgents({ page, page_size: PAGE_SIZE, keyword: searchQuery || undefined })
       setAgents(res.items)
       setTotal(res.total)
+      setActionError(null)
     } catch (error) {
       console.error('Failed to load agents:', error)
+      setActionError(getErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -41,6 +50,7 @@ export default function AgentList() {
 
   const handleToggleStatus = async (agent: AgentRead) => {
     try {
+      setActionError(null)
       if (agent.status === 'active') {
         await agentService.stopAgent(agent.id)
       } else {
@@ -49,16 +59,19 @@ export default function AgentList() {
       loadAgents()
     } catch (error) {
       console.error('Failed to toggle agent status:', error)
+      setActionError(getErrorMessage(error))
     }
   }
 
   const handleDelete = async () => {
     if (!agentToDelete) return
     try {
+      setActionError(null)
       await agentService.deleteAgent(agentToDelete)
       loadAgents()
     } catch (error) {
       console.error('Failed to delete agent:', error)
+      setActionError(getErrorMessage(error))
     } finally {
       setDeleteDialogOpen(false)
       setAgentToDelete(null)
@@ -85,14 +98,21 @@ export default function AgentList() {
 
   return (
     <div className="p-6 space-y-6">
+      {actionError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Agent管理</h2>
           <p className="text-muted-foreground">创建和管理智能Agent</p>
         </div>
-        <Button onClick={() => navigate('/agents/create')}>
-          <Plus className="mr-2 h-4 w-4" />新建Agent
-        </Button>
+        {hasPermission(PERMISSIONS.agent.create) && (
+          <Button onClick={() => navigate('/agents/create')}>
+            <Plus className="mr-2 h-4 w-4" />新建Agent
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -161,15 +181,21 @@ export default function AgentList() {
                   <TableCell>{agent.version}</TableCell>
                   <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleToggleStatus(agent)}>
-                        {agent.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => navigate(`/agents/${agent.id}/edit`)}>
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => { setAgentToDelete(agent.id); setDeleteDialogOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {hasPermission(PERMISSIONS.agent.status) && (
+                        <Button variant="ghost" size="icon" onClick={() => handleToggleStatus(agent)}>
+                          {agent.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.agent.update) && (
+                        <Button variant="ghost" size="icon" onClick={() => navigate(`/agents/${agent.id}/edit`)}>
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {hasPermission(PERMISSIONS.agent.delete) && (
+                        <Button variant="ghost" size="icon" onClick={() => { setAgentToDelete(agent.id); setDeleteDialogOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

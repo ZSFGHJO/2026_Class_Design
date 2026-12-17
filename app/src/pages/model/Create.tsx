@@ -11,13 +11,20 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { modelService } from '@/services/model';
 import type { ProviderRead } from '@/services/model';
+import { useAuth } from '@/contexts/AuthContext';
+import { PERMISSIONS } from '@/services/permissions';
 
 const CAPABILITY_OPTIONS = ['chat', 'completion', 'embedding', 'image', 'audio', 'vision', 'function_calling'];
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : '操作失败';
 
 export default function ModelCreate() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [providers, setProviders] = useState<ProviderRead[]>([]);
   const [formData, setFormData] = useState({
     name: '',
@@ -43,6 +50,7 @@ export default function ModelCreate() {
       setProviders(res.items);
     } catch (error) {
       console.error('加载供应商失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
@@ -63,6 +71,7 @@ export default function ModelCreate() {
       });
     } catch (error) {
       console.error('加载模型失败:', error);
+      setActionError(getErrorMessage(error));
     }
   };
 
@@ -70,6 +79,7 @@ export default function ModelCreate() {
     e.preventDefault();
     if (!formData.provider_id) { alert('请选择供应商'); return; }
     try {
+      setActionError(null);
       setLoading(true);
       if (id) {
         await modelService.updateModel(Number(id), formData);
@@ -79,6 +89,7 @@ export default function ModelCreate() {
       navigate('/models');
     } catch (error) {
       console.error('保存模型失败:', error);
+      setActionError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -113,6 +124,12 @@ export default function ModelCreate() {
         </div>
       </div>
 
+      {actionError && (
+        <div role="alert" className="mx-6 mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          {actionError}
+        </div>
+      )}
+
       {/* 两栏内容区 */}
       <div className="flex-1 overflow-hidden grid grid-cols-2 gap-0">
         {/* 左栏：基本信息 */}
@@ -135,11 +152,17 @@ export default function ModelCreate() {
                 </Select>
                 {providers.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    暂无供应商，请先
-                    <Button type="button" variant="link" className="px-1 h-auto text-xs"
-                      onClick={() => navigate('/models/providers')}>
-                      添加供应商
-                    </Button>
+                    {hasPermission(PERMISSIONS.provider.list) ? (
+                      <>
+                        暂无供应商，请先
+                        <Button type="button" variant="link" className="px-1 h-auto text-xs"
+                          onClick={() => navigate('/models/providers')}>
+                          添加供应商
+                        </Button>
+                      </>
+                    ) : (
+                      '暂无供应商'
+                    )}
                   </p>
                 )}
               </div>

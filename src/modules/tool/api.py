@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.infra.database import get_db
+from src.modules.user.model import User
 from src.core.base_schema import ResponseSchema, PageResult
-from src.core.deps import PageParams
+from src.core.deps import PageParams, require_permission
 from src.modules.tool.schema import (
     ToolCreate, ToolUpdate, ToolRead,
     ToolTestRequest, ToolTestResponse,
@@ -20,6 +21,7 @@ def get_tool_service(db: AsyncSession = Depends(get_db)) -> ToolService:
 async def create_tool(
     data: ToolCreate,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:create")),
 ):
     result = await svc.create_tool(data)
     return ResponseSchema(data=result)
@@ -29,6 +31,7 @@ async def create_tool(
 async def list_tools(
     params: PageParams = Depends(),
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:list")),
 ):
     page_result = await svc.list_tools(params)
     return ResponseSchema(data=page_result)
@@ -38,6 +41,7 @@ async def list_tools(
 async def get_tool(
     tool_id: int,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:list")),
 ):
     result = await svc.get_tool(tool_id)
     return ResponseSchema(data=result)
@@ -47,6 +51,7 @@ async def get_tool(
 async def update_tool(
     tool_id: int, data: ToolUpdate,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:update")),
 ):
     result = await svc.update_tool(tool_id, data)
     return ResponseSchema(data=result)
@@ -56,6 +61,7 @@ async def update_tool(
 async def delete_tool(
     tool_id: int,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:delete")),
 ):
     await svc.delete_tool(tool_id)
     return ResponseSchema(message="删除成功")
@@ -65,6 +71,7 @@ async def delete_tool(
 async def enable_tool(
     tool_id: int,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:status")),
 ):
     result = await svc.enable_tool(tool_id)
     return ResponseSchema(data=result)
@@ -74,6 +81,7 @@ async def enable_tool(
 async def disable_tool(
     tool_id: int,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:status")),
 ):
     result = await svc.disable_tool(tool_id)
     return ResponseSchema(data=result)
@@ -83,6 +91,7 @@ async def disable_tool(
 async def test_tool(
     tool_id: int, data: ToolTestRequest,
     svc: ToolService = Depends(get_tool_service),
+    _user: User = Depends(require_permission("tool:test")),
 ):
     result = await svc.test_tool(tool_id, data)
     return ResponseSchema(data=result)
