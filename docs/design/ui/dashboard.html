@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作台 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="dashboard" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">工作台</span><span class="crumb-sep">/</span><span class="crumb-current">平台概览</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <section class="hero">
+        <div class="hero-main">
+          <span class="hero-kicker"><span class="dot"></span>平台运行正常 · 2026-12-18 星期四</span>
+          <h1>下午好，欢迎回到辰光 Agent 工作台</h1>
+          <p>当前有 17 个 Agent 在线运行，近 1 小时处理 1,284 次对话，暂无阻塞性告警。知识库索引与工具调用队列均处于健康状态。</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span>在线 Agent</span><b>17<small>个</small></b></div>
+          <div class="hero-stat"><span>今日对话</span><b>12,480<small>+8.2%</small></b></div>
+          <div class="hero-stat"><span>任务成功率</span><b>98.6<small>%</small></b></div>
+        </div>
+      </section>
+
+      <div class="grid grid-4 mt-16">
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-messages"/></svg></span>
+          <div class="stat-body">
+            <div class="stat-label">今日对话量</div>
+            <div class="stat-value">12,480</div>
+            <div class="stat-foot"><span class="delta up"><svg class="icon icon-sm"><use href="#i-trending-up"/></svg>12.4%</span>较昨日</div>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-cpu"/></svg></span>
+          <div class="stat-body">
+            <div class="stat-label">模型调用次数</div>
+            <div class="stat-value">38,920</div>
+            <div class="stat-foot"><span class="delta up"><svg class="icon icon-sm"><use href="#i-trending-up"/></svg>8.2%</span>较昨日</div>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-clock"/></svg></span>
+          <div class="stat-body">
+            <div class="stat-label">平均响应时长</div>
+            <div class="stat-value">1.24<small>s</small></div>
+            <div class="stat-foot"><span class="delta up"><svg class="icon icon-sm"><use href="#i-trending-down"/></svg>0.09s</span>较昨日更快</div>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span>
+          <div class="stat-body">
+            <div class="stat-label">任务成功率</div>
+            <div class="stat-value">98.6<small>%</small></div>
+            <div class="stat-foot"><span class="delta up"><svg class="icon icon-sm"><use href="#i-trending-up"/></svg>0.4%</span>较昨日</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-12 mt-16">
+        <section class="card span-8">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">调用趋势</h2>
+              <p class="card-sub">近 7 日对话与模型调用量变化</p>
+            </div>
+            <div class="card-extra">
+              <div class="chart-legend">
+                <span class="legend-dot"><i></i>对话量</span>
+                <span class="legend-dot sky"><i></i>模型调用</span>
+              </div>
+              <div class="seg" role="group" aria-label="时间范围">
+                <button type="button" class="active">7 日</button>
+                <button type="button" data-demo-toast="已切换至近 30 日视图（原型演示）">30 日</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body tight">
+            <svg class="chart" viewBox="0 0 760 226" role="img" aria-label="近 7 日调用趋势折线图">
+              <defs>
+                <linearGradient id="areaGradDash" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#2F6BFF" stop-opacity=".24"/>
+                  <stop offset="1" stop-color="#2F6BFF" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line class="grid-line" x1="46" y1="12" x2="748" y2="12"/>
+              <line class="grid-line" x1="46" y1="60" x2="748" y2="60"/>
+              <line class="grid-line" x1="46" y1="108" x2="748" y2="108"/>
+              <line class="grid-line" x1="46" y1="156" x2="748" y2="156"/>
+              <line class="grid-line" x1="46" y1="204" x2="748" y2="204"/>
+              <text class="axis-label" x="6" y="16">12k</text>
+              <text class="axis-label" x="12" y="64">9k</text>
+              <text class="axis-label" x="12" y="112">6k</text>
+              <text class="axis-label" x="12" y="160">3k</text>
+              <text class="axis-label" x="24" y="208">0</text>
+              <path class="area" fill="url(#areaGradDash)" d="M70 150 C 110 146, 140 120, 176 128 C 212 136, 232 96, 270 100 C 308 104, 330 78, 366 84 C 402 90, 424 58, 460 64 C 496 70, 520 84, 556 52 C 592 20, 626 46, 660 38 C 692 30, 716 24, 740 18 L 740 204 L 70 204 Z"/>
+              <path class="line" d="M70 150 C 110 146, 140 120, 176 128 C 212 136, 232 96, 270 100 C 308 104, 330 78, 366 84 C 402 90, 424 58, 460 64 C 496 70, 520 84, 556 52 C 592 20, 626 46, 660 38 C 692 30, 716 24, 740 18"/>
+              <path class="line-2" d="M70 170 C 110 166, 140 150, 176 154 C 212 158, 232 130, 270 134 C 308 138, 330 112, 366 118 C 402 124, 424 100, 460 104 C 496 108, 520 112, 556 86 C 592 60, 626 76, 660 68 C 692 60, 716 52, 740 46"/>
+              <circle class="dot" cx="740" cy="18" r="4.5"/>
+              <circle class="dot" cx="556" cy="52" r="4"/>
+              <circle class="dot" cx="460" cy="64" r="4"/>
+              <text class="axis-label" x="62" y="222">12-12</text>
+              <text class="axis-label" x="166" y="222">12-13</text>
+              <text class="axis-label" x="266" y="222">12-14</text>
+              <text class="axis-label" x="362" y="222">12-15</text>
+              <text class="axis-label" x="456" y="222">12-16</text>
+              <text class="axis-label" x="552" y="222">12-17</text>
+              <text class="axis-label" x="654" y="222">12-18</text>
+            </svg>
+          </div>
+        </section>
+
+        <section class="card span-4">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">平台资源</h2>
+              <p class="card-sub">实时资源使用情况</p>
+            </div>
+            <div class="card-extra"><span class="badge badge-success">健康</span></div>
+          </div>
+          <div class="card-body">
+            <div class="stack-sm">
+              <div>
+                <div class="row-between mb-6"><span class="muted">推理节点 CPU</span><strong class="mono">42%</strong></div>
+                <div class="progress"><i class="w-42"></i></div>
+              </div>
+              <div>
+                <div class="row-between mb-6"><span class="muted">推理节点内存</span><strong class="mono">61%</strong></div>
+                <div class="progress"><i class="w-61"></i></div>
+              </div>
+              <div>
+                <div class="row-between mb-6"><span class="muted">向量存储（MinIO）</span><strong class="mono">38%</strong></div>
+                <div class="progress teal"><i class="w-38"></i></div>
+              </div>
+              <div>
+                <div class="row-between mb-6"><span class="muted">API 配额消耗</span><strong class="mono">72%</strong></div>
+                <div class="progress amber"><i class="w-72"></i></div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row-between">
+              <span class="muted">今日估算费用</span>
+              <strong class="fs-16">¥ 286.40</strong>
+            </div>
+            <p class="muted mt-6 fs-12">较昨日 +6.1%，主要来自分析型 Agent 调用增长。</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid grid-12 mt-16">
+        <section class="card span-8">
+          <div class="card-head bordered">
+            <div>
+              <h2 class="card-title">热门 Agent</h2>
+              <p class="card-sub">按 7 日调用量排序</p>
+            </div>
+            <div class="card-extra"><a class="btn btn-ghost btn-sm" href="agents.html">查看全部<svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></a></div>
+          </div>
+          <div class="card-body flush">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>Agent</th><th>类型</th><th class="col-num">7 日调用</th><th>成功率</th><th>状态</th><th class="col-actions">操作</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-bot"/></svg></span><div><a href="agent-detail.html">智能客服助手</a><div class="cell-sub">绑定 DeepSeek-V3 · v1.2</div></div></div></td>
+                    <td><span class="tag tag-blue">对话型</span></td>
+                    <td class="col-num">3,842</td>
+                    <td><div class="rate"><span class="rate-bar"><i class="w-99"></i></span><span class="rate-num">99.2%</span></div></td>
+                    <td><span class="badge badge-success">运行中</span></td>
+                    <td class="col-actions"><div class="actions"><a class="action-btn" href="agent-detail.html" title="查看详情" aria-label="查看详情"><svg class="icon icon-sm"><use href="#i-arrow-up-right"/></svg></a></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-bot"/></svg></span><div><a href="agent-detail.html">数据分析师</a><div class="cell-sub">绑定 GPT-4o · v1.4</div></div></div></td>
+                    <td><span class="tag tag-teal">分析型</span></td>
+                    <td class="col-num">2,615</td>
+                    <td><div class="rate"><span class="rate-bar"><i class="w-97"></i></span><span class="rate-num">97.8%</span></div></td>
+                    <td><span class="badge badge-success">运行中</span></td>
+                    <td class="col-actions"><div class="actions"><a class="action-btn" href="agent-detail.html" title="查看详情" aria-label="查看详情"><svg class="icon icon-sm"><use href="#i-arrow-up-right"/></svg></a></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="cell-main"><span class="cell-icon sky"><svg class="icon"><use href="#i-bot"/></svg></span><div><a href="agent-detail.html">内容创作专家</a><div class="cell-sub">绑定 Claude-Sonnet · v1.1</div></div></div></td>
+                    <td><span class="tag tag-sky">创作型</span></td>
+                    <td class="col-num">1,973</td>
+                    <td><div class="rate"><span class="rate-bar"><i class="w-96"></i></span><span class="rate-num">96.4%</span></div></td>
+                    <td><span class="badge badge-success">运行中</span></td>
+                    <td class="col-actions"><div class="actions"><a class="action-btn" href="agent-detail.html" title="查看详情" aria-label="查看详情"><svg class="icon icon-sm"><use href="#i-arrow-up-right"/></svg></a></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="cell-main"><span class="cell-icon slate"><svg class="icon"><use href="#i-wrench"/></svg></span><div><a href="agent-detail.html">工单分类员</a><div class="cell-sub">绑定 Qwen-Max · v1.0</div></div></div></td>
+                    <td><span class="tag">工具型</span></td>
+                    <td class="col-num">1,246</td>
+                    <td><div class="rate"><span class="rate-bar warn"><i class="w-91"></i></span><span class="rate-num">91.5%</span></div></td>
+                    <td><span class="badge badge-warning">异常</span></td>
+                    <td class="col-actions"><div class="actions"><a class="action-btn" href="agent-detail.html" title="查看详情" aria-label="查看详情"><svg class="icon icon-sm"><use href="#i-arrow-up-right"/></svg></a></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-bot"/></svg></span><div><a href="agent-detail.html">代码审查助手</a><div class="cell-sub">绑定 DeepSeek-Coder · v0.9</div></div></div></td>
+                    <td><span class="tag tag-blue">工具型</span></td>
+                    <td class="col-num">986</td>
+                    <td><div class="rate"><span class="rate-bar"><i class="w-98"></i></span><span class="rate-num">98.1%</span></div></td>
+                    <td><span class="badge badge-success">运行中</span></td>
+                    <td class="col-actions"><div class="actions"><a class="action-btn" href="agent-detail.html" title="查看详情" aria-label="查看详情"><svg class="icon icon-sm"><use href="#i-arrow-up-right"/></svg></a></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="card span-4">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">今日告警与动态</h2>
+              <p class="card-sub">来自告警规则与系统事件</p>
+            </div>
+            <div class="card-extra"><span class="badge badge-warning">2 待处理</span></div>
+          </div>
+          <div class="card-body tight">
+            <div class="alert-list">
+              <div class="alert-item warn">
+                <span class="alert-ico"><svg class="icon icon-sm"><use href="#i-alert-triangle"/></svg></span>
+                <div><strong>工单分类员成功率低于阈值</strong><p>近 15 分钟成功率 91.5%，低于规则阈值 95%。</p></div>
+                <time>14:32</time>
+              </div>
+              <div class="alert-item warn">
+                <span class="alert-ico"><svg class="icon icon-sm"><use href="#i-alert-triangle"/></svg></span>
+                <div><strong>API 配额消耗接近上限</strong><p>本月配额已使用 72%，建议关注调用成本。</p></div>
+                <time>13:05</time>
+              </div>
+              <div class="alert-item info">
+                <span class="alert-ico"><svg class="icon icon-sm"><use href="#i-upload"/></svg></span>
+                <div><strong>产品手册 v3.2 索引完成</strong><p>知识库「产品文档库」新增 12 个文档、186 个分段。</p></div>
+                <time>11:48</time>
+              </div>
+              <div class="alert-item ok">
+                <span class="alert-ico"><svg class="icon icon-sm"><use href="#i-check-circle"/></svg></span>
+                <div><strong>模型供应商连接测试通过</strong><p>OpenAI / DeepSeek / 通义千问 均连接正常。</p></div>
+                <time>09:20</time>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

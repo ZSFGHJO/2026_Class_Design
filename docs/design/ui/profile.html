@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人资料 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">账户</span><span class="crumb-sep">/</span><span class="crumb-current">个人资料</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>管理员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">个人资料</h1>
+          <p class="page-sub">查看当前账号信息、绑定角色与生效权限，并维护联系方式与登录密码。</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-outline" href="#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+        </div>
+      </div>
+
+      <div class="grid grid-12">
+        <section class="card span-4">
+          <div class="card-body">
+            <div class="row">
+              <span class="avatar avatar-lg" data-user-avatar>管</span>
+              <div>
+                <div class="detail-title"><h2 data-user-name>管理员</h2></div>
+                <div class="muted fs-13" data-user-email>admin@example.com</div>
+                <div class="row wrap mt-6">
+                  <span class="tag tag-blue" data-profile-role-name>超级管理员</span>
+                  <span class="tag" data-profile-role-desc>内置角色 admin</span>
+                </div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <dl class="kv">
+              <dt>用户 ID</dt><dd class="mono" data-profile-user-id>1</dd>
+              <dt>账号状态</dt><dd><span class="badge badge-success">启用</span></dd>
+              <dt>最后登录</dt><dd class="mono" data-profile-last-login>2026-12-18 14:20</dd>
+              <dt>创建时间</dt><dd class="mono">2026-10-08 09:12</dd>
+              <dt>所属部门</dt><dd data-profile-dept>平台技术部</dd>
+            </dl>
+            <div class="divider"></div>
+            <div class="row-between">
+              <span class="card-title">生效权限</span>
+              <span class="badge badge-info no-dot" data-profile-perm-count>48 条</span>
+            </div>
+            <p class="muted fs-12 mt-6" data-profile-perm-text>超级管理员不受权限码限制，始终拥有全部权限；权限集合每次页面刷新后重新拉取。</p>
+            <div class="row wrap mt-10" data-profile-chips>
+              <span class="code-chip">agent:list</span>
+              <span class="code-chip">agent:create</span>
+              <span class="code-chip">knowledge:list</span>
+              <span class="code-chip">knowledge:upload</span>
+              <span class="code-chip">tool:test</span>
+            </div>
+            <a class="btn btn-ghost btn-sm mt-10" href="system.html#permissions" data-perm="permission:list">查看全部权限<svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></a>
+          </div>
+        </section>
+
+        <div class="span-8 stack">
+          <section class="card">
+            <div class="card-head bordered"><div><h2 class="card-title">基本信息</h2><p class="card-sub">用于账号展示与通知</p></div></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field"><label class="label" for="pfUser">用户名</label><input class="input" id="pfUser" type="text" value="admin" data-profile-username disabled><span class="hint">用户名创建后不可修改</span></div>
+                <div class="field"><label class="label" for="pfEmail">邮箱</label><input class="input" id="pfEmail" type="email" value="admin@example.com" data-profile-email-input></div>
+                <div class="field"><label class="label" for="pfName">显示名称</label><input class="input" id="pfName" type="text" value="系统管理员" data-profile-name-input></div>
+                <div class="field"><label class="label" for="pfDept">所属部门</label><input class="input" id="pfDept" type="text" value="平台技术部" data-profile-dept-input></div>
+                <div class="field full"><label class="label" for="pfBio">个人简介</label><textarea class="textarea" id="pfBio" rows="2" data-profile-bio-input>负责辰光 Agent 平台的日常运维、模型配置与权限治理。</textarea></div>
+              </div>
+              <div class="row mt-16">
+                <button class="btn btn-primary" type="button" data-demo-toast="个人资料已保存（原型演示）"><svg class="icon icon-sm"><use href="#i-check"/></svg>保存资料</button>
+                <button class="btn btn-outline" type="button" data-demo-toast="已重置为上次保存的内容（原型演示）">重置</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" id="settings">
+            <div class="card-head bordered"><div><h2 class="card-title">修改密码</h2><p class="card-sub">修改后当前会话不受影响，下次登录请使用新密码</p></div></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field full"><label class="label" for="pwCurrent">当前密码</label><input class="input" id="pwCurrent" type="password" placeholder="请输入当前密码" autocomplete="current-password"></div>
+                <div class="field"><label class="label" for="pwNew">新密码</label><input class="input" id="pwNew" type="password" placeholder="至少 6 位" autocomplete="new-password"></div>
+                <div class="field"><label class="label" for="pwConfirm">确认新密码</label><input class="input" id="pwConfirm" type="password" placeholder="再次输入新密码" autocomplete="new-password"></div>
+              </div>
+              <div class="row mt-16">
+                <button class="btn btn-primary" type="button" data-demo-toast="密码已更新，请使用新密码登录（原型演示）"><svg class="icon icon-sm"><use href="#i-lock"/></svg>更新密码</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

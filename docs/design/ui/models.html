@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模型管理 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="models" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">业务中心</span><span class="crumb-sep">/</span><span class="crumb-current">模型管理</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" data-page-perm="model:list">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">模型管理</h1>
+          <p class="page-sub">管理平台可用的 LLM 模型、能力标签与计费价格，并维护供应商连接。</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline" type="button" data-perm="provider:list" data-tab-target="providers"><svg class="icon icon-sm"><use href="#i-globe"/></svg>供应商管理</button>
+          <button class="btn btn-primary" type="button" data-perm="model:create" data-demo-toast="打开「添加模型」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>添加模型</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-layers"/></svg></span>
+          <div class="stat-body"><div class="stat-label">全部模型</div><div class="stat-value">12</div><div class="stat-foot">覆盖 5 家供应商</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span>
+          <div class="stat-body"><div class="stat-label">可用模型</div><div class="stat-value">10</div><div class="stat-foot">1 个限流中 · 1 个不可用</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-globe"/></svg></span>
+          <div class="stat-body"><div class="stat-label">模型供应商</div><div class="stat-value">5</div><div class="stat-foot">4 个已连接 · 1 个未连接</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-cpu"/></svg></span>
+          <div class="stat-body"><div class="stat-label">本月模型调用</div><div class="stat-value">38,920</div><div class="stat-foot"><span class="delta up">+8.2%</span>较上月</div></div>
+        </div>
+      </div>
+
+      <div class="mt-16" data-tab-scope>
+        <div class="tabs tabs-standalone">
+          <button class="tab active" type="button" data-tab-target="models"><svg class="icon icon-sm"><use href="#i-layers"/></svg>模型列表<span class="tab-count">12</span></button>
+          <button class="tab" type="button" data-tab-target="providers" data-perm="provider:list"><svg class="icon icon-sm"><use href="#i-globe"/></svg>供应商管理<span class="tab-count">5</span></button>
+        </div>
+
+        <!-- 模型列表 -->
+        <div class="tab-panel active" data-tab-panel="models">
+          <section class="card">
+            <div class="card-head">
+              <div class="toolbar flex-1">
+                <label class="search-box">
+                  <svg class="icon icon-sm"><use href="#i-search"/></svg>
+                  <input type="search" placeholder="搜索模型名称或 Model ID…" aria-label="搜索模型" data-filter="#modelTable">
+                </label>
+                <select class="select" aria-label="按供应商筛选">
+                  <option>全部供应商</option>
+                  <option>DeepSeek</option>
+                  <option>OpenAI</option>
+                  <option>Anthropic</option>
+                  <option>阿里云百炼</option>
+                  <option>本地 vLLM</option>
+                </select>
+                <select class="select" aria-label="按状态筛选">
+                  <option>全部状态</option>
+                  <option>可用</option>
+                  <option>限流中</option>
+                  <option>不可用</option>
+                </select>
+                <span class="muted fs-12" data-filter-count="#modelTable"></span>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table" id="modelTable">
+                  <thead>
+                    <tr>
+                      <th>模型名称</th>
+                      <th>Model ID</th>
+                      <th>供应商</th>
+                      <th>能力</th>
+                      <th class="col-num">上下文长度</th>
+                      <th>价格（输入 / 输出）</th>
+                      <th>状态</th>
+                      <th class="col-actions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>DeepSeek-V3</strong> <span class="tag tag-blue">默认</span><div class="cell-sub">通用对话与推理首选模型</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">deepseek-chat</span></td>
+                      <td>DeepSeek</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag tag-teal">推理</span> <span class="tag">函数调用</span></td>
+                      <td class="col-num mono">128K</td>
+                      <td><span class="mono">¥2.0 / ¥8.0</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-success">可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「DeepSeek-V3」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「DeepSeek-V3」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon teal"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>GPT-4o</strong><div class="cell-sub">多模态旗舰模型</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">gpt-4o</span></td>
+                      <td>OpenAI</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag tag-teal">视觉</span> <span class="tag">函数调用</span></td>
+                      <td class="col-num mono">128K</td>
+                      <td><span class="mono">¥18.0 / ¥72.0</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-success">可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「GPT-4o」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「GPT-4o」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon sky"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>Claude-Sonnet-4</strong><div class="cell-sub">长上下文与复杂推理</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">claude-sonnet-4</span></td>
+                      <td>Anthropic</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag tag-teal">推理</span> <span class="tag tag-sky">视觉</span></td>
+                      <td class="col-num mono">200K</td>
+                      <td><span class="mono">¥21.0 / ¥105.0</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-success">可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「Claude-Sonnet-4」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「Claude-Sonnet-4」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>Qwen-Max</strong><div class="cell-sub">中文理解与工具调用</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">qwen-max</span></td>
+                      <td>阿里云百炼</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag">函数调用</span></td>
+                      <td class="col-num mono">32K</td>
+                      <td><span class="mono">¥1.6 / ¥6.4</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-success">可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「Qwen-Max」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「Qwen-Max」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon teal"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>DeepSeek-Coder</strong><div class="cell-sub">代码生成与审查</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">deepseek-coder</span></td>
+                      <td>DeepSeek</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag tag-teal">代码</span></td>
+                      <td class="col-num mono">64K</td>
+                      <td><span class="mono">¥1.5 / ¥6.0</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-success">可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「DeepSeek-Coder」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「DeepSeek-Coder」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon sky"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>GPT-4o-mini</strong><div class="cell-sub">轻量高性价比</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">gpt-4o-mini</span></td>
+                      <td>OpenAI</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag">函数调用</span></td>
+                      <td class="col-num mono">128K</td>
+                      <td><span class="mono">¥1.1 / ¥4.4</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-success">可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「GPT-4o-mini」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「GPT-4o-mini」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon amber"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>Qwen-Plus</strong><div class="cell-sub">均衡型通用模型</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">qwen-plus</span></td>
+                      <td>阿里云百炼</td>
+                      <td><span class="tag tag-blue">对话</span></td>
+                      <td class="col-num mono">128K</td>
+                      <td><span class="mono">¥0.8 / ¥2.0</span><div class="cell-sub">每百万 Token</div></td>
+                      <td><span class="badge badge-warning">限流中</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「Qwen-Plus」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「Qwen-Plus」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="cell-main">
+                          <span class="cell-icon slate"><svg class="icon"><use href="#i-cpu"/></svg></span>
+                          <div><strong>Qwen2.5-72B-Instruct</strong><div class="cell-sub">本地 vLLM 部署</div></div>
+                        </div>
+                      </td>
+                      <td><span class="code-chip">qwen2.5-72b</span></td>
+                      <td>本地 vLLM</td>
+                      <td><span class="tag tag-blue">对话</span> <span class="tag">函数调用</span></td>
+                      <td class="col-num mono">128K</td>
+                      <td><span class="mono">¥0.0 / ¥0.0</span><div class="cell-sub">本地推理</div></td>
+                      <td><span class="badge badge-neutral">不可用</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-demo-toast="打开模型测试页（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="model:update" data-demo-toast="打开「编辑模型」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="model:delete" data-confirm data-confirm-title="删除模型" data-confirm-msg="确定删除模型「Qwen2.5-72B-Instruct」吗？引用该模型的 Agent 需重新绑定后才能调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除模型「Qwen2.5-72B-Instruct」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span>显示第 1–8 条，共 12 条</span>
+                <span class="spacer"></span>
+                <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）">2</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）" aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 供应商管理 -->
+        <div class="tab-panel" data-tab-panel="providers" data-perm="provider:list">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">供应商管理</h2>
+                <p class="card-sub">配置和管理模型供应商，支持连通性测试</p>
+              </div>
+              <div class="card-extra">
+                <button class="btn btn-primary btn-sm" type="button" data-perm="provider:create" data-demo-toast="打开「添加供应商」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>添加供应商</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>供应商名称</th><th>类型</th><th>API 端点</th><th class="col-num">模型数量</th><th>状态</th><th class="col-actions">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-globe"/></svg></span><div><strong>OpenAI</strong><div class="cell-sub">官方 API</div></div></div></td>
+                      <td><span class="tag tag-blue">openai</span></td>
+                      <td><span class="mono">https://api.openai.com/v1</span></td>
+                      <td class="col-num">3</td>
+                      <td><span class="badge badge-success">已连接</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="provider:test" data-demo-toast="连接测试成功 · 延迟 182ms" title="测试连接" aria-label="测试连接"><svg class="icon icon-sm"><use href="#i-wifi"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="provider:update" data-demo-toast="打开「编辑供应商」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="provider:delete" data-confirm data-confirm-title="删除供应商" data-confirm-msg="删除「OpenAI」将影响其下 3 个模型的调用，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除供应商「OpenAI」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-globe"/></svg></span><div><strong>DeepSeek</strong><div class="cell-sub">OpenAI 兼容协议</div></div></div></td>
+                      <td><span class="tag tag-blue">openai</span></td>
+                      <td><span class="mono">https://api.deepseek.com/v1</span></td>
+                      <td class="col-num">2</td>
+                      <td><span class="badge badge-success">已连接</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="provider:test" data-demo-toast="连接测试成功 · 延迟 96ms" title="测试连接" aria-label="测试连接"><svg class="icon icon-sm"><use href="#i-wifi"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="provider:update" data-demo-toast="打开「编辑供应商」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="provider:delete" data-confirm data-confirm-title="删除供应商" data-confirm-msg="删除「DeepSeek」将影响其下 2 个模型的调用，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除供应商「DeepSeek」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon sky"><svg class="icon"><use href="#i-globe"/></svg></span><div><strong>Anthropic</strong><div class="cell-sub">官方 API</div></div></div></td>
+                      <td><span class="tag tag-sky">anthropic</span></td>
+                      <td><span class="mono">https://api.anthropic.com</span></td>
+                      <td class="col-num">1</td>
+                      <td><span class="badge badge-success">已连接</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="provider:test" data-demo-toast="连接测试成功 · 延迟 214ms" title="测试连接" aria-label="测试连接"><svg class="icon icon-sm"><use href="#i-wifi"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="provider:update" data-demo-toast="打开「编辑供应商」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="provider:delete" data-confirm data-confirm-title="删除供应商" data-confirm-msg="删除「Anthropic」将影响其下 1 个模型的调用，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除供应商「Anthropic」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-globe"/></svg></span><div><strong>阿里云百炼</strong><div class="cell-sub">DashScope 兼容模式</div></div></div></td>
+                      <td><span class="tag tag-teal">aliyun</span></td>
+                      <td><span class="mono">https://dashscope.aliyuncs.com/compatible-mode/v1</span></td>
+                      <td class="col-num">2</td>
+                      <td><span class="badge badge-success">已连接</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="provider:test" data-demo-toast="连接测试成功 · 延迟 138ms" title="测试连接" aria-label="测试连接"><svg class="icon icon-sm"><use href="#i-wifi"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="provider:update" data-demo-toast="打开「编辑供应商」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="provider:delete" data-confirm data-confirm-title="删除供应商" data-confirm-msg="删除「阿里云百炼」将影响其下 2 个模型的调用，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除供应商「阿里云百炼」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon slate"><svg class="icon"><use href="#i-terminal"/></svg></span><div><strong>本地 vLLM</strong><div class="cell-sub">内网推理集群</div></div></div></td>
+                      <td><span class="tag">local</span></td>
+                      <td><span class="mono">http://10.0.12.8:8000/v1</span></td>
+                      <td class="col-num">4</td>
+                      <td><span class="badge badge-neutral">未连接</span></td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="provider:test" data-demo-toast="连接测试失败：连接超时（演示）" title="测试连接" aria-label="测试连接"><svg class="icon icon-sm"><use href="#i-wifi"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="provider:update" data-demo-toast="打开「编辑供应商」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="provider:delete" data-confirm data-confirm-title="删除供应商" data-confirm-msg="删除「本地 vLLM」将影响其下 4 个模型的调用，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除供应商「本地 vLLM」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="card mt-16">
+            <div class="card-head bordered">
+              <div><h2 class="card-title">添加供应商</h2><p class="card-sub">填写连接信息后保存，可点击「测试连接」验证可用性</p></div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field"><label class="label" for="provName">供应商名称</label><input class="input" id="provName" type="text" placeholder="如：OpenAI"></div>
+                <div class="field"><label class="label" for="provType">类型</label><select class="select" id="provType"><option>openai</option><option>anthropic</option><option>aliyun</option><option>azure</option><option>local</option><option>custom</option></select></div>
+                <div class="field"><label class="label" for="provEndpoint">API 端点</label><input class="input" id="provEndpoint" type="text" placeholder="https://api.openai.com/v1"></div>
+                <div class="field">
+                  <label class="label" for="provKey">API Key</label>
+                  <div class="login-field">
+                    <input class="input has-toggle" id="provKey" type="password" placeholder="sk-..." autocomplete="off">
+                    <button class="toggle-pw" type="button" data-toggle-pw="#provKey" aria-label="显示密钥"><svg class="icon"><use href="#i-eye"/></svg></button>
+                  </div>
+                </div>
+                <div class="field full"><label class="label" for="provDesc">描述（可选）</label><input class="input" id="provDesc" type="text" placeholder="用于备注该供应商的用途与负责人"></div>
+              </div>
+              <div class="row mt-16">
+                <button class="btn btn-primary" type="button" data-perm="provider:create" data-demo-toast="供应商已保存（原型演示）"><svg class="icon icon-sm"><use href="#i-check"/></svg>保存</button>
+                <button class="btn btn-outline" type="button" data-demo-toast="已取消（原型演示）">取消</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI 原型总览 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-role="admin">
+<div class="ov-page">
+  <header class="ov-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <span class="ov-title">UI 原型总览 · V3</span>
+    <div class="ov-actions">
+      <a class="btn btn-outline" href="login.html"><svg class="icon icon-sm"><use href="#i-lock"/></svg>打开登录页</a>
+      <a class="btn btn-primary" href="dashboard.html"><svg class="icon icon-sm"><use href="#i-grid"/></svg>进入工作台</a>
+    </div>
+  </header>
+
+  <section class="overview-hero">
+    <span class="hero-kicker"><span class="dot"></span>辰光 Agent · Design Prototype V3 · 2026-12-18</span>
+    <h1>商用科技 · 淡蓝主题 UI 原型</h1>
+    <p>面向企业级 AI Agent 管理平台的完整静态界面原型：以淡蓝为主色、深海军蓝侧边栏为骨架，覆盖登录、工作台、Agent、模型与供应商、Prompt、知识库、工具、对话日志、数据统计、系统管理与 403 无权限页，并在页面内演示 RBAC 菜单 / 路由 / 按钮三级权限控制。</p>
+    <div class="hero-tags">
+      <span><svg class="icon icon-sm"><use href="#i-file"/></svg>HTML + CSS + 原生 JS</span>
+      <span><svg class="icon icon-sm"><use href="#i-grid"/></svg>14 个页面 + 高清 PNG</span>
+      <span><svg class="icon icon-sm"><use href="#i-shield-check"/></svg>RBAC 权限态演示</span>
+      <span><svg class="icon icon-sm"><use href="#i-layers"/></svg>无红色 / 粉红配色</span>
+    </div>
+  </section>
+
+  <section class="ov-section">
+    <div class="ov-section-head">
+      <h2>设计语言</h2>
+      <p>淡蓝主色 + 深海军蓝导航 + 冷灰蓝中性色；青绿与琥珀仅用于状态提示。</p>
+    </div>
+    <div class="token-grid">
+      <div class="token-swatch"><div class="sw sw-brand"></div><div class="meta"><strong>品牌蓝</strong><span>#2F6BFF</span></div></div>
+      <div class="token-swatch"><div class="sw sw-sidebar"></div><div class="meta"><strong>深海蓝</strong><span>#0B1F3A</span></div></div>
+      <div class="token-swatch"><div class="sw sw-sky"></div><div class="meta"><strong>天空蓝</strong><span>#38BDF8</span></div></div>
+      <div class="token-swatch"><div class="sw sw-teal"></div><div class="meta"><strong>静谧青</strong><span>#12A594</span></div></div>
+      <div class="token-swatch"><div class="sw sw-amber"></div><div class="meta"><strong>琥珀</strong><span>#C77A0A</span></div></div>
+      <div class="token-swatch"><div class="sw sw-ink"></div><div class="meta"><strong>墨色</strong><span>#16233A</span></div></div>
+      <div class="token-swatch"><div class="sw sw-bg"></div><div class="meta"><strong>页面底色</strong><span>#F2F6FC</span></div></div>
+      <div class="token-swatch"><div class="sw sw-line"></div><div class="meta"><strong>描边</strong><span>#DFE7F3</span></div></div>
+    </div>
+  </section>
+
+  <section class="ov-section">
+    <div class="ov-section-head">
+      <h2>页面索引</h2>
+      <p>点击任意卡片打开对应静态页面；页面之间通过侧边栏、面包屑、列表行与按钮相互跳转。</p>
+    </div>
+    <div class="page-grid">
+      <article class="page-card">
+        <a class="page-thumb" href="login.html"><img src="screenshots/login.png" alt="登录页原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-lock"/></svg></span><div><h3><a href="login.html">登录页</a></h3><span class="pc-path">/login</span></div></div>
+          <p>品牌展示 + 验证码登录：Canvas 验证码刷新、必填校验、错误提示、演示账号一键填入。</p>
+          <div class="pc-perm"><span class="tag tag-blue">公开</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="dashboard.html"><img src="screenshots/dashboard.png" alt="工作台原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-grid"/></svg></span><div><h3><a href="dashboard.html">工作台</a></h3><span class="pc-path">/</span></div></div>
+          <p>平台概览、调用趋势、资源使用、热门 Agent 与今日告警动态。</p>
+          <div class="pc-perm"><span class="tag">仅登录</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="agents.html"><img src="screenshots/agents.png" alt="Agent 管理原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-bot"/></svg></span><div><h3><a href="agents.html">Agent 管理</a></h3><span class="pc-path">/agents</span></div></div>
+          <p>Agent 列表、类型与状态筛选、行内启停 / 编辑 / 删除与二次确认。</p>
+          <div class="pc-perm"><span class="tag tag-blue">agent:list</span><span class="tag">agent:create</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="agent-detail.html"><img src="screenshots/agent-detail.png" alt="Agent 详情原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-bot"/></svg></span><div><h3><a href="agent-detail.html">Agent 详情</a></h3><span class="pc-path">/agents/:id</span></div></div>
+          <p>概览、配置、版本历史（发布 / 回滚）与监控页签。</p>
+          <div class="pc-perm"><span class="tag tag-blue">agent:list</span><span class="tag">agent:rollback</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="models.html"><img src="screenshots/models.png" alt="模型管理原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-layers"/></svg></span><div><h3><a href="models.html">模型管理</a></h3><span class="pc-path">/models · /models/providers</span></div></div>
+          <p>模型列表（能力、上下文、价格）与供应商管理页签、连接测试。</p>
+          <div class="pc-perm"><span class="tag tag-blue">model:list</span><span class="tag">provider:list</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="prompts.html"><img src="screenshots/prompts.png" alt="Prompt 管理原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-prompt"/></svg></span><div><h3><a href="prompts.html">Prompt 管理</a></h3><span class="pc-path">/prompts</span></div></div>
+          <p>分类、标签、变量数、版本与草稿发布弹窗。</p>
+          <div class="pc-perm"><span class="tag tag-blue">prompt:list</span><span class="tag">prompt:publish</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="knowledge.html"><img src="screenshots/knowledge.png" alt="知识库管理原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-book"/></svg></span><div><h3><a href="knowledge.html">知识库管理</a></h3><span class="pc-path">/knowledge</span></div></div>
+          <p>知识库列表、嵌入模型、文档与分段统计、索引状态。</p>
+          <div class="pc-perm"><span class="tag tag-blue">knowledge:list</span><span class="tag">knowledge:create</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="knowledge-detail.html"><img src="screenshots/knowledge-detail.png" alt="知识库详情原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-book"/></svg></span><div><h3><a href="knowledge-detail.html">知识库详情</a></h3><span class="pc-path">/knowledge/:id</span></div></div>
+          <p>文档管理、分段管理、概览、配置与检索测试页签。</p>
+          <div class="pc-perm"><span class="tag tag-blue">knowledge:list</span><span class="tag">knowledge:upload</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="tools.html"><img src="screenshots/tools.png" alt="工具管理原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-wrench"/></svg></span><div><h3><a href="tools.html">工具管理</a></h3><span class="pc-path">/tools</span></div></div>
+          <p>内置 / HTTP API / 自定义函数工具、调用统计、启停与测试。</p>
+          <div class="pc-perm"><span class="tag tag-blue">tool:list</span><span class="tag">tool:status</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="conversations.html"><img src="screenshots/conversations.png" alt="对话日志原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-messages"/></svg></span><div><h3><a href="conversations.html">对话日志</a></h3><span class="pc-path">/conversations</span></div></div>
+          <p>对话列表、Token 消耗与链路追踪时间线（后端待实现，演示数据）。</p>
+          <div class="pc-perm"><span class="tag">仅登录</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="analytics.html"><img src="screenshots/analytics.png" alt="数据统计原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-chart"/></svg></span><div><h3><a href="analytics.html">数据统计</a></h3><span class="pc-path">/analytics</span></div></div>
+          <p>用量统计、费用分析与效果评估，含折线图、环形图与排行表。</p>
+          <div class="pc-perm"><span class="tag">仅登录</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="system.html"><img src="screenshots/system.png" alt="系统管理原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-settings"/></svg></span><div><h3><a href="system.html">系统管理</a></h3><span class="pc-path">/system/*</span></div></div>
+          <p>用户、角色、权限管理（含 48 条权限码分配弹窗）及 4 个后端待实现演示页签。</p>
+          <div class="pc-perm"><span class="tag tag-blue">user:list</span><span class="tag">role:assign</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="profile.html"><img src="screenshots/profile.png" alt="个人资料原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-user"/></svg></span><div><h3><a href="profile.html">个人资料</a></h3><span class="pc-path">/profile</span></div></div>
+          <p>账号信息、绑定角色、生效权限、基本资料与修改密码。</p>
+          <div class="pc-perm"><span class="tag">仅登录</span></div>
+        </div>
+      </article>
+      <article class="page-card">
+        <a class="page-thumb" href="403.html"><img src="screenshots/403.png" alt="403 无权限页面原型截图" loading="lazy"></a>
+        <div class="pc-body">
+          <div class="pc-top"><span class="pc-ico"><svg class="icon"><use href="#i-shield"/></svg></span><div><h3><a href="403.html">403 无权限</a></h3><span class="pc-path">/403</span></div></div>
+          <p>无权限说明、所需权限码与当前路径、返回工作台按钮；不渲染受保护数据。</p>
+          <div class="pc-perm"><span class="tag">仅登录</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="ov-section">
+    <div class="ov-section-head">
+      <h2>交互与权限演示</h2>
+      <p>全部页面共用 assets/css/style.css 与 assets/js/main.js，无外部依赖，可本地双击打开。</p>
+    </div>
+    <div class="ov-principles">
+      <div class="ov-principle">
+        <span class="op-ico"><svg class="icon"><use href="#i-shield-check"/></svg></span>
+        <h3>角色切换（RBAC 演示）</h3>
+        <p>右上角可切换「管理员 / 运营人员 / 自定义角色」：无权限的写操作按钮自动隐藏，无权限的菜单项不渲染，直接停留在无权页面时原位展示 403 说明。</p>
+      </div>
+      <div class="ov-principle">
+        <span class="op-ico"><svg class="icon"><use href="#i-arrow-up-right"/></svg></span>
+        <h3>页面跳转</h3>
+        <p>侧边栏、详情页面包屑、列表行名称（Agent / 知识库等提供详情页的模块）、卡片与按钮均为真实链接；系统管理子菜单通过 #hash 直达对应页签（如 system.html#roles）。</p>
+      </div>
+      <div class="ov-principle">
+        <span class="op-ico"><svg class="icon"><use href="#i-alert-triangle"/></svg></span>
+        <h3>弹窗与二次确认</h3>
+        <p>删除类操作统一打开确认弹窗；「分配角色」「分配权限（48 条权限码平铺复选）」弹窗按所点击的用户 / 角色行回显；Prompt 草稿行可打开发布弹窗。</p>
+      </div>
+      <div class="ov-principle">
+        <span class="op-ico"><svg class="icon"><use href="#i-search"/></svg></span>
+        <h3>页面内交互</h3>
+        <p>搜索框实时过滤表格；页签切换；启停 / 测试 / 保存等操作有 Toast 反馈；登录页 Canvas 验证码可点击刷新并校验。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ov-foot">
+    <span>产物路径 <span class="mono">docs/design/ui/</span></span>
+    <span class="dot-sep"></span>
+    <span>样式 <span class="mono">assets/css/style.css</span></span>
+    <span class="dot-sep"></span>
+    <span>脚本 <span class="mono">assets/js/main.js</span></span>
+    <span class="dot-sep"></span>
+    <span>高清截图 <span class="mono">screenshots/*.png</span>（1600×1200 视口 · 2x 高清；总览页为整页长图）</span>
+  </footer>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

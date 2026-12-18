@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据统计 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="analytics" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">运营洞察</span><span class="crumb-sep">/</span><span class="crumb-current">数据统计</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">数据统计</h1>
+          <p class="page-sub">用量统计、费用分析与效果评估。本模块后端尚未实现，当前为前端演示数据（仅需登录即可访问）。</p>
+        </div>
+        <div class="page-actions">
+          <label class="row muted fs-13" for="rangeSel">统计周期</label>
+          <select class="select" id="rangeSel" aria-label="统计周期">
+            <option>近 7 日</option>
+            <option>近 30 日</option>
+            <option>本季度</option>
+          </select>
+          <button class="btn btn-outline" type="button" data-demo-toast="已导出统计报表（原型演示）"><svg class="icon icon-sm"><use href="#i-download"/></svg>导出报表</button>
+        </div>
+      </div>
+
+      <div data-tab-scope>
+        <div class="tabs tabs-standalone">
+          <button class="tab active" type="button" data-tab-target="usage"><svg class="icon icon-sm"><use href="#i-chart"/></svg>用量统计</button>
+          <button class="tab" type="button" data-tab-target="costs"><svg class="icon icon-sm"><use href="#i-zap"/></svg>费用分析</button>
+          <button class="tab" type="button" data-tab-target="evaluation"><svg class="icon icon-sm"><use href="#i-check-circle"/></svg>效果评估</button>
+        </div>
+
+        <!-- 用量统计 -->
+        <div class="tab-panel active" data-tab-panel="usage">
+          <div class="grid grid-4">
+            <div class="stat">
+              <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-cpu"/></svg></span>
+              <div class="stat-body"><div class="stat-label">总调用量</div><div class="stat-value">38,920</div><div class="stat-foot"><span class="delta up">+8.2%</span>较上周期</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-messages"/></svg></span>
+              <div class="stat-body"><div class="stat-label">对话总量</div><div class="stat-value">12,480</div><div class="stat-foot"><span class="delta up">+12.4%</span>较上周期</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-clock"/></svg></span>
+              <div class="stat-body"><div class="stat-label">平均响应时长</div><div class="stat-value">1.24<small>s</small></div><div class="stat-foot"><span class="delta up">0.09s</span>更快</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span>
+              <div class="stat-body"><div class="stat-label">成功率</div><div class="stat-value">98.6<small>%</small></div><div class="stat-foot">失败 542 次</div></div>
+            </div>
+          </div>
+
+          <div class="grid grid-12 mt-16">
+            <section class="card span-8">
+              <div class="card-head">
+                <div><h2 class="card-title">调用量趋势</h2><p class="card-sub">近 7 日模型调用与对话量</p></div>
+                <div class="card-extra">
+                  <div class="chart-legend">
+                    <span class="legend-dot"><i></i>模型调用</span>
+                    <span class="legend-dot sky"><i></i>对话量</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body tight">
+                <svg class="chart" viewBox="0 0 760 250" role="img" aria-label="近 7 日调用量趋势">
+                  <defs>
+                    <linearGradient id="areaGradAnalytics" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#2F6BFF" stop-opacity=".22"/>
+                      <stop offset="1" stop-color="#2F6BFF" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line class="grid-line" x1="48" y1="14" x2="746" y2="14"/>
+                  <line class="grid-line" x1="48" y1="68" x2="746" y2="68"/>
+                  <line class="grid-line" x1="48" y1="122" x2="746" y2="122"/>
+                  <line class="grid-line" x1="48" y1="176" x2="746" y2="176"/>
+                  <line class="grid-line" x1="48" y1="228" x2="746" y2="228"/>
+                  <text class="axis-label" x="8" y="18">48k</text>
+                  <text class="axis-label" x="8" y="72">36k</text>
+                  <text class="axis-label" x="8" y="126">24k</text>
+                  <text class="axis-label" x="8" y="180">12k</text>
+                  <text class="axis-label" x="24" y="232">0</text>
+                  <path class="area" fill="url(#areaGradAnalytics)" d="M72 176 C 112 170, 142 150, 178 156 C 214 162, 236 128, 272 132 C 308 136, 330 104, 366 110 C 402 116, 426 92, 462 86 C 498 80, 522 96, 558 70 C 594 44, 628 58, 664 46 C 698 34, 718 28, 738 22 L 738 228 L 72 228 Z"/>
+                  <path class="line" d="M72 176 C 112 170, 142 150, 178 156 C 214 162, 236 128, 272 132 C 308 136, 330 104, 366 110 C 402 116, 426 92, 462 86 C 498 80, 522 96, 558 70 C 594 44, 628 58, 664 46 C 698 34, 718 28, 738 22"/>
+                  <path class="line-2" d="M72 196 C 112 192, 142 178, 178 182 C 214 186, 236 162, 272 166 C 308 170, 330 148, 366 152 C 402 156, 426 138, 462 142 C 498 146, 522 152, 558 132 C 594 108, 628 120, 664 112 C 698 104, 718 98, 738 92"/>
+                  <circle class="dot" cx="738" cy="22" r="4.5"/>
+                  <circle class="dot" cx="558" cy="70" r="4"/>
+                  <circle class="dot" cx="462" cy="86" r="4"/>
+                  <text class="axis-label" x="64" y="246">12-12</text>
+                  <text class="axis-label" x="164" y="246">12-13</text>
+                  <text class="axis-label" x="260" y="246">12-14</text>
+                  <text class="axis-label" x="356" y="246">12-15</text>
+                  <text class="axis-label" x="452" y="246">12-16</text>
+                  <text class="axis-label" x="548" y="246">12-17</text>
+                  <text class="axis-label" x="650" y="246">12-18</text>
+                </svg>
+              </div>
+            </section>
+
+            <section class="card span-4">
+              <div class="card-head">
+                <div><h2 class="card-title">模型调用占比</h2><p class="card-sub">按调用次数统计</p></div>
+              </div>
+              <div class="card-body">
+                <div class="donut-wrap">
+                  <svg class="donut" viewBox="0 0 148 148" role="img" aria-label="模型调用占比环形图">
+                    <circle cx="74" cy="74" r="56" fill="none" stroke="#EDF3FB" stroke-width="16"/>
+                    <g transform="rotate(-90 74 74)" fill="none" stroke-width="16">
+                      <circle cx="74" cy="74" r="56" stroke="#2F6BFF" stroke-dasharray="147.8 204.1" stroke-dashoffset="0"/>
+                      <circle cx="74" cy="74" r="56" stroke="#38BDF8" stroke-dasharray="98.5 253.4" stroke-dashoffset="-147.8"/>
+                      <circle cx="74" cy="74" r="56" stroke="#12A594" stroke-dasharray="63.3 288.6" stroke-dashoffset="-246.3"/>
+                      <circle cx="74" cy="74" r="56" stroke="#B9CBE8" stroke-dasharray="42.2 309.7" stroke-dashoffset="-309.6"/>
+                    </g>
+                    <text x="74" y="70" text-anchor="middle" class="donut-num">38,920</text>
+                    <text x="74" y="88" text-anchor="middle" class="donut-label">总调用量</text>
+                  </svg>
+                  <ul class="donut-legend">
+                    <li><i class="lg-blue"></i>DeepSeek-V3<b>42%</b></li>
+                    <li><i class="lg-sky"></i>GPT-4o<b>28%</b></li>
+                    <li><i class="lg-teal"></i>Claude-Sonnet-4<b>18%</b></li>
+                    <li><i class="lg-slate"></i>Qwen-Max<b>12%</b></li>
+                  </ul>
+                </div>
+                <div class="divider"></div>
+                <div class="row-between"><span class="muted fs-12">Token 总量</span><strong class="mono">18,420,600</strong></div>
+                <div class="row-between mt-6"><span class="muted fs-12">平均每对话 Token</span><strong class="mono">2,840</strong></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="grid grid-12 mt-16">
+            <section class="card span-6">
+              <div class="card-head"><div><h2 class="card-title">各模型调用量</h2><p class="card-sub">近 7 日调用次数分布</p></div></div>
+              <div class="card-body">
+                <div class="bar-row"><span class="bar-label">DeepSeek-V3</span><div class="progress"><i class="w-42"></i></div><span class="bar-num">42%</span></div>
+                <div class="bar-row"><span class="bar-label">GPT-4o</span><div class="progress"><i class="w-28"></i></div><span class="bar-num">28%</span></div>
+                <div class="bar-row"><span class="bar-label">Claude-Sonnet-4</span><div class="progress"><i class="w-18"></i></div><span class="bar-num">18%</span></div>
+                <div class="bar-row"><span class="bar-label">Qwen-Max</span><div class="progress"><i class="w-12"></i></div><span class="bar-num">12%</span></div>
+              </div>
+            </section>
+            <section class="card span-6">
+              <div class="card-head"><div><h2 class="card-title">Agent 调用排行</h2><p class="card-sub">近 7 日调用次数 Top 5</p></div><div class="card-extra"><a class="btn btn-ghost btn-sm" href="agents.html">查看全部<svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></a></div></div>
+              <div class="card-body flush">
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead><tr><th>Agent</th><th class="col-num">调用次数</th><th class="col-num">占比</th></tr></thead>
+                    <tbody>
+                      <tr><td><a href="agent-detail.html">智能客服助手</a></td><td class="col-num">3,842</td><td class="col-num">30.8%</td></tr>
+                      <tr><td><a href="agent-detail.html">数据分析师</a></td><td class="col-num">2,615</td><td class="col-num">21.0%</td></tr>
+                      <tr><td><a href="agent-detail.html">内容创作专家</a></td><td class="col-num">1,973</td><td class="col-num">15.8%</td></tr>
+                      <tr><td><a href="agent-detail.html">工单分类员</a></td><td class="col-num">1,246</td><td class="col-num">10.0%</td></tr>
+                      <tr><td><a href="agent-detail.html">代码审查助手</a></td><td class="col-num">986</td><td class="col-num">7.9%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 费用分析 -->
+        <div class="tab-panel" data-tab-panel="costs">
+          <div class="grid grid-4">
+            <div class="stat">
+              <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-zap"/></svg></span>
+              <div class="stat-body"><div class="stat-label">本月总费用</div><div class="stat-value">¥8,642.30</div><div class="stat-foot"><span class="delta good"><svg class="icon icon-sm"><use href="#i-trending-down"/></svg>6.2%</span>较上月下降</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-upload"/></svg></span>
+              <div class="stat-body"><div class="stat-label">输入 Token 费用</div><div class="stat-value">¥5,120.40</div><div class="stat-foot">占比 59.2%</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-download"/></svg></span>
+              <div class="stat-body"><div class="stat-label">输出 Token 费用</div><div class="stat-value">¥3,521.90</div><div class="stat-foot">占比 40.8%</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-cpu"/></svg></span>
+              <div class="stat-body"><div class="stat-label">平均每对话成本</div><div class="stat-value">¥0.69</div><div class="stat-foot"><span class="delta good"><svg class="icon icon-sm"><use href="#i-trending-down"/></svg>¥0.04</span>较上月下降</div></div>
+            </div>
+          </div>
+          <section class="card mt-16">
+            <div class="card-head bordered"><div><h2 class="card-title">费用明细（按模型）</h2><p class="card-sub">近 7 日各模型调用费用与占比</p></div></div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>模型</th><th>供应商</th><th class="col-num">调用次数</th><th class="col-num">输入 Token</th><th class="col-num">输出 Token</th><th class="col-num">费用</th><th>占比</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>DeepSeek-V3</strong></td><td>DeepSeek</td><td class="col-num">16,346</td><td class="col-num">5,860,200</td><td class="col-num">1,820,400</td><td class="col-num">¥1,920.60</td><td><div class="rate"><span class="rate-bar"><i class="w-42"></i></span><span class="rate-num">42%</span></div></td></tr>
+                    <tr><td><strong>GPT-4o</strong></td><td>OpenAI</td><td class="col-num">10,898</td><td class="col-num">3,920,800</td><td class="col-num">1,240,600</td><td class="col-num">¥4,130.20</td><td><div class="rate"><span class="rate-bar"><i class="w-30"></i></span><span class="rate-num">28%</span></div></td></tr>
+                    <tr><td><strong>Claude-Sonnet-4</strong></td><td>Anthropic</td><td class="col-num">7,006</td><td class="col-num">2,480,300</td><td class="col-num">780,900</td><td class="col-num">¥2,150.40</td><td><div class="rate"><span class="rate-bar"><i class="w-18"></i></span><span class="rate-num">18%</span></div></td></tr>
+                    <tr><td><strong>Qwen-Max</strong></td><td>阿里云百炼</td><td class="col-num">4,670</td><td class="col-num">1,540,600</td><td class="col-num">460,200</td><td class="col-num">¥441.10</td><td><div class="rate"><span class="rate-bar"><i class="w-10"></i></span><span class="rate-num">12%</span></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination"><span class="muted fs-12">费用为演示数据，按各模型输入 / 输出单价估算；实际以供应商账单为准。</span></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 效果评估 -->
+        <div class="tab-panel" data-tab-panel="evaluation">
+          <div class="grid grid-4">
+            <div class="stat">
+              <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span>
+              <div class="stat-body"><div class="stat-label">任务成功率</div><div class="stat-value">98.6<small>%</small></div><div class="stat-foot">目标 ≥ 97%</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-user"/></svg></span>
+              <div class="stat-body"><div class="stat-label">用户满意度</div><div class="stat-value">94.6<small>%</small></div><div class="stat-foot">基于 1,284 条评价</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-layers"/></svg></span>
+              <div class="stat-body"><div class="stat-label">平均对话轮次</div><div class="stat-value">4.2</div><div class="stat-foot">较上周期 +0.3</div></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon amber"><svg class="icon icon-lg"><use href="#i-alert-triangle"/></svg></span>
+              <div class="stat-body"><div class="stat-label">人工转接率</div><div class="stat-value">3.8<small>%</small></div><div class="stat-foot">目标 ≤ 5%</div></div>
+            </div>
+          </div>
+          <section class="card mt-16">
+            <div class="card-head"><div><h2 class="card-title">Agent 效果评估</h2><p class="card-sub">近 7 日各 Agent 的任务成功率、满意度与转接率</p></div></div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>Agent</th><th class="col-num">对话量</th><th>成功率</th><th class="col-num">满意度</th><th class="col-num">平均轮次</th><th class="col-num">人工转接率</th><th>评价</th></tr></thead>
+                  <tbody>
+                    <tr><td><a href="agent-detail.html">智能客服助手</a></td><td class="col-num">3,842</td><td><div class="rate"><span class="rate-bar"><i class="w-99"></i></span><span class="rate-num">99.2%</span></div></td><td class="col-num">96.8%</td><td class="col-num">4.6</td><td class="col-num">2.1%</td><td><span class="badge badge-success">优秀</span></td></tr>
+                    <tr><td><a href="agent-detail.html">数据分析师</a></td><td class="col-num">2,615</td><td><div class="rate"><span class="rate-bar"><i class="w-97"></i></span><span class="rate-num">97.8%</span></div></td><td class="col-num">94.2%</td><td class="col-num">3.8</td><td class="col-num">3.4%</td><td><span class="badge badge-success">良好</span></td></tr>
+                    <tr><td><a href="agent-detail.html">内容创作专家</a></td><td class="col-num">1,973</td><td><div class="rate"><span class="rate-bar"><i class="w-96"></i></span><span class="rate-num">96.4%</span></div></td><td class="col-num">95.1%</td><td class="col-num">2.9</td><td class="col-num">1.2%</td><td><span class="badge badge-success">良好</span></td></tr>
+                    <tr><td><a href="agent-detail.html">工单分类员</a></td><td class="col-num">1,246</td><td><div class="rate"><span class="rate-bar warn"><i class="w-91"></i></span><span class="rate-num">91.5%</span></div></td><td class="col-num">88.4%</td><td class="col-num">2.4</td><td class="col-num">9.6%</td><td><span class="badge badge-warning">需优化</span></td></tr>
+                    <tr><td><a href="agent-detail.html">代码审查助手</a></td><td class="col-num">986</td><td><div class="rate"><span class="rate-bar"><i class="w-98"></i></span><span class="rate-num">98.1%</span></div></td><td class="col-num">93.7%</td><td class="col-num">2.1</td><td class="col-num">1.8%</td><td><span class="badge badge-success">良好</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

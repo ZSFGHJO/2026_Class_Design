@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>系统管理 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="system" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">系统</span><span class="crumb-sep">/</span><span class="crumb-current">系统管理</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">系统管理</h1>
+          <p class="page-sub">管理用户、角色与权限（RBAC），以及 API 密钥、审计日志、告警规则与系统配置。</p>
+        </div>
+        <div class="page-actions">
+          <span class="badge badge-info no-dot"><svg class="icon icon-sm"><use href="#i-shield-check"/></svg>RBAC 已启用 · 48 条权限码</span>
+        </div>
+      </div>
+
+      <div data-tab-scope>
+        <div class="tabs tabs-standalone">
+          <button class="tab active" type="button" data-tab-target="users" data-perm="user:list"><svg class="icon icon-sm"><use href="#i-users"/></svg>用户管理<span class="tab-count">7</span></button>
+          <button class="tab" type="button" data-tab-target="roles" data-perm="role:list"><svg class="icon icon-sm"><use href="#i-shield"/></svg>角色管理<span class="tab-count">5</span></button>
+          <button class="tab" type="button" data-tab-target="permissions" data-perm="permission:list"><svg class="icon icon-sm"><use href="#i-key"/></svg>权限管理<span class="tab-count">48</span></button>
+          <button class="tab" type="button" data-tab-target="api-keys"><svg class="icon icon-sm"><use href="#i-key"/></svg>API 密钥</button>
+          <button class="tab" type="button" data-tab-target="audit"><svg class="icon icon-sm"><use href="#i-scroll"/></svg>审计日志</button>
+          <button class="tab" type="button" data-tab-target="alerts"><svg class="icon icon-sm"><use href="#i-bell"/></svg>告警规则</button>
+          <button class="tab" type="button" data-tab-target="settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>系统配置</button>
+        </div>
+
+        <!-- 用户管理 -->
+        <div class="tab-panel active" data-tab-panel="users" data-perm="user:list">
+          <section class="card">
+            <div class="card-head">
+              <div class="toolbar flex-1">
+                <label class="search-box">
+                  <svg class="icon icon-sm"><use href="#i-search"/></svg>
+                  <input type="search" placeholder="搜索用户名或邮箱…" aria-label="搜索用户" data-filter="#userTable">
+                </label>
+                <select class="select" aria-label="按角色筛选">
+                  <option>全部角色</option>
+                  <option>超级管理员</option>
+                  <option>运营人员</option>
+                  <option>数据分析组</option>
+                  <option>内容团队</option>
+                  <option>体验角色</option>
+                </select>
+                <select class="select" aria-label="按状态筛选">
+                  <option>全部状态</option>
+                  <option>启用</option>
+                  <option>禁用</option>
+                </select>
+                <span class="muted fs-12" data-filter-count="#userTable"></span>
+              </div>
+              <div class="card-extra">
+                <button class="btn btn-primary btn-sm" type="button" data-perm="user:create" data-demo-toast="打开「添加用户」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>添加用户</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table" id="userTable">
+                  <thead>
+                    <tr><th>用户</th><th>邮箱</th><th>角色</th><th>状态</th><th>最后登录</th><th class="col-actions">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">管</span><div><strong>admin</strong><div class="cell-sub">超级管理员 · ID 1</div></div></div></td>
+                      <td>admin@example.com</td>
+                      <td><span class="tag tag-blue">管理员</span></td>
+                      <td><span class="badge badge-success">启用</span></td>
+                      <td class="muted mono">2026-12-18 14:20</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="admin" data-roles="admin" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                                                  </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">运</span><div><strong>operator</strong><div class="cell-sub">演示账号 · ID 2</div></div></div></td>
+                      <td>operator@example.com</td>
+                      <td><span class="tag tag-teal">运营人员</span></td>
+                      <td><span class="badge badge-success">启用</span></td>
+                      <td class="muted mono">2026-12-18 13:05</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="operator" data-roles="operator" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="user:delete" data-confirm data-confirm-title="删除用户" data-confirm-msg="确定删除用户「operator」吗？删除后该用户将立即无法登录。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除用户「operator」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">陈</span><div><strong>陈晓</strong><div class="cell-sub">ID 3</div></div></div></td>
+                      <td>chenxiao@example.com</td>
+                      <td><span class="tag tag-teal">运营人员</span></td>
+                      <td><span class="badge badge-success">启用</span></td>
+                      <td class="muted mono">2026-12-18 09:42</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="陈晓" data-roles="operator" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="user:delete" data-confirm data-confirm-title="删除用户" data-confirm-msg="确定删除用户「陈晓」吗？删除后该用户将立即无法登录。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除用户「陈晓」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">李</span><div><strong>李敏</strong><div class="cell-sub">ID 4</div></div></div></td>
+                      <td>limin@example.com</td>
+                      <td><span class="tag">数据分析组</span></td>
+                      <td><span class="badge badge-success">启用</span></td>
+                      <td class="muted mono">2026-12-17 17:30</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="李敏" data-roles="data-analyst" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="user:delete" data-confirm data-confirm-title="删除用户" data-confirm-msg="确定删除用户「李敏」吗？删除后该用户将立即无法登录。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除用户「李敏」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">王</span><div><strong>王磊</strong><div class="cell-sub">ID 5</div></div></div></td>
+                      <td>wanglei@example.com</td>
+                      <td><span class="tag tag-teal">运营人员</span></td>
+                      <td><span class="badge badge-neutral">禁用</span></td>
+                      <td class="muted mono">2026-12-10 11:15</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="王磊" data-roles="operator" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="user:delete" data-confirm data-confirm-title="删除用户" data-confirm-msg="确定删除用户「王磊」吗？删除后该用户将立即无法登录。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除用户「王磊」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">赵</span><div><strong>赵静</strong><div class="cell-sub">ID 6</div></div></div></td>
+                      <td>zhaojing@example.com</td>
+                      <td><span class="tag">内容团队</span></td>
+                      <td><span class="badge badge-success">启用</span></td>
+                      <td class="muted mono">2026-12-18 10:08</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="赵静" data-roles="content-team" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="user:delete" data-confirm data-confirm-title="删除用户" data-confirm-msg="确定删除用户「赵静」吗？删除后该用户将立即无法登录。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除用户「赵静」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="avatar">林</span><div><strong>林晓</strong><div class="cell-sub">ID 7</div></div></div></td>
+                      <td>linxiao@example.com</td>
+                      <td><span class="tag">体验角色</span></td>
+                      <td><span class="badge badge-success">启用</span></td>
+                      <td class="muted mono">2026-12-18 10:08</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="user:update" data-modal-open="#assignRoleModal" data-user="林晓" data-roles="viewer" title="分配角色" aria-label="分配角色"><svg class="icon icon-sm"><use href="#i-shield"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="user:delete" data-confirm data-confirm-title="删除用户" data-confirm-msg="确定删除用户「林晓」吗？删除后该用户将立即无法登录。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除用户「林晓」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span>显示第 1–7 条，共 7 条</span>
+                <span class="spacer"></span>
+                <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button" disabled aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 角色管理 -->
+        <div class="tab-panel" data-tab-panel="roles" data-perm="role:list">
+          <section class="card">
+            <div class="card-head">
+              <div><h2 class="card-title">角色管理</h2><p class="card-sub">角色是权限的集合，用户通过绑定角色获得权限；权限调整对下一次请求即时生效</p></div>
+              <div class="card-extra">
+                <button class="btn btn-primary btn-sm" type="button" data-perm="role:create" data-demo-toast="打开「创建角色」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>创建角色</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table" id="roleTable">
+                  <thead>
+                    <tr><th>角色名称</th><th>角色标识</th><th>描述</th><th class="col-num">权限数</th><th class="col-num">用户数</th><th class="col-actions">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>管理员</strong> <span class="tag tag-blue">内置</span><div class="cell-sub">系统内置角色</div></div></div></td>
+                      <td><span class="code-chip">admin</span></td>
+                      <td>系统内置管理员角色，默认拥有全部 48 条权限码</td>
+                      <td class="col-num">48</td>
+                      <td class="col-num">1</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="role:assign" data-modal-open="#permModal" data-role-key="admin" data-role-name="管理员" title="分配权限" aria-label="分配权限"><svg class="icon icon-sm"><use href="#i-key"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="role:update" data-demo-toast="打开「编辑角色」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="role:delete" data-confirm data-confirm-title="删除角色" data-confirm-msg="确定删除内置角色「管理员」吗？该角色当前绑定 1 个用户，删除后相关用户将失去对应权限。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除角色「管理员」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>运营人员</strong> <span class="tag tag-blue">内置</span><div class="cell-sub">系统内置只读角色</div></div></div></td>
+                      <td><span class="code-chip">operator</span></td>
+                      <td>只读角色：可查看各业务模块的列表与详情，不能执行任何写操作</td>
+                      <td class="col-num">9</td>
+                      <td class="col-num">3</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="role:assign" data-modal-open="#permModal" data-role-key="operator" data-role-name="运营人员" title="分配权限" aria-label="分配权限"><svg class="icon icon-sm"><use href="#i-key"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="role:update" data-demo-toast="打开「编辑角色」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="role:delete" data-confirm data-confirm-title="删除角色" data-confirm-msg="确定删除内置角色「运营人员」吗？该角色当前绑定 3 个用户，删除后相关用户将失去对应权限。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除角色「运营人员」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon sky"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>数据分析组</strong><div class="cell-sub">自定义角色</div></div></div></td>
+                      <td><span class="code-chip">data-analyst</span></td>
+                      <td>可查看与创建 Agent、模型与 Prompt，并查看知识库与工具</td>
+                      <td class="col-num">8</td>
+                      <td class="col-num">1</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="role:assign" data-modal-open="#permModal" data-role-key="data-analyst" data-role-name="数据分析组" title="分配权限" aria-label="分配权限"><svg class="icon icon-sm"><use href="#i-key"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="role:update" data-demo-toast="打开「编辑角色」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="role:delete" data-confirm data-confirm-title="删除角色" data-confirm-msg="确定删除自定义角色「数据分析组」吗？该角色当前绑定 1 个用户。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除角色「数据分析组」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon amber"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>内容团队</strong><div class="cell-sub">自定义角色</div></div></div></td>
+                      <td><span class="code-chip">content-team</span></td>
+                      <td>管理 Prompt 与知识库内容，可创建、编辑、发布与上传文档</td>
+                      <td class="col-num">12</td>
+                      <td class="col-num">1</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="role:assign" data-modal-open="#permModal" data-role-key="content-team" data-role-name="内容团队" title="分配权限" aria-label="分配权限"><svg class="icon icon-sm"><use href="#i-key"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="role:update" data-demo-toast="打开「编辑角色」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="role:delete" data-confirm data-confirm-title="删除角色" data-confirm-msg="确定删除自定义角色「内容团队」吗？该角色当前绑定 1 个用户。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除角色「内容团队」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon slate"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>体验角色</strong><div class="cell-sub">自定义角色</div></div></div></td>
+                      <td><span class="code-chip">viewer</span></td>
+                      <td>仅查看 Agent / 模型 / Prompt（3 条只读权限），用于演示菜单隐藏与 403 无权限页</td>
+                      <td class="col-num">3</td>
+                      <td class="col-num">1</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="role:assign" data-modal-open="#permModal" data-role-key="viewer" data-role-name="体验角色" title="分配权限" aria-label="分配权限"><svg class="icon icon-sm"><use href="#i-key"/></svg></button>
+                          <button class="action-btn" type="button" data-perm="role:update" data-demo-toast="打开「编辑角色」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="role:delete" data-confirm data-confirm-title="删除角色" data-confirm-msg="确定删除自定义角色「体验角色」吗？该角色当前绑定 1 个用户。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除角色「体验角色」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span>显示第 1–5 条，共 5 条</span>
+                <span class="spacer"></span>
+                <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button" disabled aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 权限管理 -->
+        <div class="tab-panel" data-tab-panel="permissions" data-perm="permission:list">
+          <section class="card">
+            <div class="card-head">
+              <div class="toolbar flex-1">
+                <label class="search-box">
+                  <svg class="icon icon-sm"><use href="#i-search"/></svg>
+                  <input type="search" placeholder="搜索权限码或名称…" aria-label="搜索权限" data-filter="#permTable">
+                </label>
+                <select class="select" aria-label="按模块筛选">
+                  <option>全部模块</option>
+                  <option>用户管理</option>
+                  <option>角色管理</option>
+                  <option>权限管理</option>
+                  <option>Agent 管理</option>
+                  <option>知识库管理</option>
+                  <option>工具管理</option>
+                </select>
+                <span class="muted fs-12" data-filter-count="#permTable"></span>
+              </div>
+              <div class="card-extra">
+                <button class="btn btn-primary btn-sm" type="button" data-perm="permission:create" data-demo-toast="打开「创建权限」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>创建权限</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table" id="permTable">
+                  <thead>
+                    <tr><th>权限码</th><th>名称</th><th>所属模块</th><th>描述</th><th class="col-actions">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="code-chip">user:list</span></td><td>查看用户</td><td><span class="tag">用户管理</span></td><td class="muted">用户列表、详情、搜索与角色查询</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「user:list」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「user:list」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">user:create</span></td><td>创建用户</td><td><span class="tag">用户管理</span></td><td class="muted">创建新用户</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「user:create」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「user:create」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">user:update</span></td><td>修改用户</td><td><span class="tag">用户管理</span></td><td class="muted">给用户分配角色</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「user:update」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「user:update」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">user:delete</span></td><td>删除用户</td><td><span class="tag">用户管理</span></td><td class="muted">删除用户</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「user:delete」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「user:delete」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">role:list</span></td><td>查看角色</td><td><span class="tag">角色管理</span></td><td class="muted">角色列表、详情与搜索</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「role:list」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「role:list」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">role:assign</span></td><td>分配角色权限</td><td><span class="tag">角色管理</span></td><td class="muted">更新角色的权限集合</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「role:assign」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「role:assign」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">permission:list</span></td><td>查看权限</td><td><span class="tag">权限管理</span></td><td class="muted">权限列表、详情与搜索</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「permission:list」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「permission:list」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">agent:list</span></td><td>查看 Agent</td><td><span class="tag tag-blue">Agent 管理</span></td><td class="muted">Agent 列表、详情、版本与测试入口</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「agent:list」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「agent:list」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">agent:create</span></td><td>创建 Agent</td><td><span class="tag tag-blue">Agent 管理</span></td><td class="muted">创建新 Agent</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「agent:create」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「agent:create」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">agent:status</span></td><td>启停 Agent</td><td><span class="tag tag-blue">Agent 管理</span></td><td class="muted">启动 / 停止 Agent</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「agent:status」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「agent:status」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">agent:publish</span></td><td>发布 Agent 版本</td><td><span class="tag tag-blue">Agent 管理</span></td><td class="muted">发布并生成版本快照</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「agent:publish」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「agent:publish」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><span class="code-chip">agent:rollback</span></td><td>回滚 Agent 版本</td><td><span class="tag tag-blue">Agent 管理</span></td><td class="muted">回滚到指定历史版本</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-perm="permission:update" data-demo-toast="打开「编辑权限」表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button><button class="action-btn is-warn" type="button" data-perm="permission:delete" data-confirm data-confirm-title="删除权限码" data-confirm-msg="确定删除权限码「agent:rollback」吗？删除后将同步清理角色关联，持有该权限的用户从下一次请求起立即失去对应接口访问能力。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除权限码「agent:rollback」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span>显示第 1–12 条，共 48 条</span>
+                <span class="spacer"></span>
+                <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）">2</button>
+                <button class="page-btn" type="button" data-demo-toast="第 3 页（原型演示）">3</button>
+                <button class="page-btn" type="button" data-demo-toast="第 4 页（原型演示）">4</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）" aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- API 密钥（后端待实现） -->
+        <div class="tab-panel" data-tab-panel="api-keys">
+          <div class="notice notice-info mb-10">
+            <svg class="icon icon-sm"><use href="#i-info"/></svg>
+            <span><strong>后端待实现模块：</strong>API 密钥页面当前仅要求登录即可访问，不定义权限码；以下为前端演示数据，非 Mock 模式下请求会失败。</span>
+          </div>
+          <section class="card">
+            <div class="card-head">
+              <div><h2 class="card-title">API 密钥</h2><p class="card-sub">用于外部系统调用平台接口的访问凭证（演示）</p></div>
+              <div class="card-extra"><button class="btn btn-primary btn-sm" type="button" data-demo-toast="创建 API 密钥（演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>创建密钥</button></div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>名称</th><th>密钥前缀</th><th>权限范围</th><th class="col-num">调用次数</th><th>状态</th><th>最后使用</th><th class="col-actions">操作</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>客服系统集成</strong></td><td><span class="code-chip">cg_sk_9f2a••••••••</span></td><td>Agent 只读 + 对话写入</td><td class="col-num">12,840</td><td><span class="badge badge-success">启用</span></td><td class="muted mono">12-18 14:20</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-demo-toast="复制密钥（演示）" title="复制" aria-label="复制"><svg class="icon icon-sm"><use href="#i-copy"/></svg></button><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除 API 密钥" data-confirm-msg="删除后使用该密钥的外部系统将立即无法访问，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除 API 密钥（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><strong>BI 报表同步</strong></td><td><span class="code-chip">cg_sk_4bd1••••••••</span></td><td>数据统计只读</td><td class="col-num">2,014</td><td><span class="badge badge-success">启用</span></td><td class="muted mono">12-17 18:02</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-demo-toast="复制密钥（演示）" title="复制" aria-label="复制"><svg class="icon icon-sm"><use href="#i-copy"/></svg></button><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除 API 密钥" data-confirm-msg="删除后使用该密钥的外部系统将立即无法访问，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除 API 密钥（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                    <tr><td><strong>测试密钥</strong></td><td><span class="code-chip">cg_sk_77ef••••••••</span></td><td>全部只读</td><td class="col-num">86</td><td><span class="badge badge-neutral">已停用</span></td><td class="muted mono">12-08 10:30</td><td class="col-actions"><div class="actions"><button class="action-btn" type="button" data-demo-toast="复制密钥（演示）" title="复制" aria-label="复制"><svg class="icon icon-sm"><use href="#i-copy"/></svg></button><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除 API 密钥" data-confirm-msg="删除后使用该密钥的外部系统将立即无法访问，确认继续吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除 API 密钥（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 审计日志（后端待实现） -->
+        <div class="tab-panel" data-tab-panel="audit">
+          <div class="notice notice-info mb-10">
+            <svg class="icon icon-sm"><use href="#i-info"/></svg>
+            <span><strong>后端待实现模块：</strong>审计日志页面当前仅要求登录即可访问，不定义权限码；以下为前端演示数据。</span>
+          </div>
+          <section class="card">
+            <div class="card-head">
+              <div><h2 class="card-title">审计日志</h2><p class="card-sub">记录用户关键操作，便于安全审计与问题追溯（演示）</p></div>
+              <div class="card-extra"><button class="btn btn-outline btn-sm" type="button" data-demo-toast="已导出审计日志（演示）"><svg class="icon icon-sm"><use href="#i-download"/></svg>导出</button></div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>时间</th><th>用户</th><th>操作</th><th>对象</th><th>IP 地址</th><th>结果</th></tr></thead>
+                  <tbody>
+                    <tr><td class="mono muted">2026-12-18 14:20</td><td>admin</td><td>发布 Agent 版本</td><td>智能客服助手 · v1.2</td><td class="mono">10.0.12.21</td><td><span class="badge badge-success">成功</span></td></tr>
+                    <tr><td class="mono muted">2026-12-18 13:42</td><td>admin</td><td>分配角色</td><td>用户 李敏 → 数据分析组</td><td class="mono">10.0.12.21</td><td><span class="badge badge-success">成功</span></td></tr>
+                    <tr><td class="mono muted">2026-12-18 11:48</td><td>admin</td><td>上传文档</td><td>产品文档库 · 产品使用手册-v3.2.pdf</td><td class="mono">10.0.12.21</td><td><span class="badge badge-success">成功</span></td></tr>
+                    <tr><td class="mono muted">2026-12-18 09:36</td><td>operator</td><td>创建 Agent</td><td>—</td><td class="mono">10.0.12.35</td><td><span class="badge badge-warning">拒绝 · 403</span></td></tr>
+                    <tr><td class="mono muted">2026-12-17 17:30</td><td>limin</td><td>查看 Agent 列表</td><td>—</td><td class="mono">10.0.12.48</td><td><span class="badge badge-success">成功</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 告警规则（后端待实现） -->
+        <div class="tab-panel" data-tab-panel="alerts">
+          <div class="notice notice-info mb-10">
+            <svg class="icon icon-sm"><use href="#i-info"/></svg>
+            <span><strong>后端待实现模块：</strong>告警规则页面当前仅要求登录即可访问，不定义权限码；以下为前端演示数据。</span>
+          </div>
+          <section class="card">
+            <div class="card-head">
+              <div><h2 class="card-title">告警规则</h2><p class="card-sub">按指标、操作符与持续时间配置告警（演示）</p></div>
+              <div class="card-extra"><button class="btn btn-primary btn-sm" type="button" data-demo-toast="创建告警规则（演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>创建规则</button></div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>规则名称</th><th>指标</th><th>条件</th><th>持续时间</th><th>级别</th><th>状态</th><th class="col-actions">操作</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Agent 成功率过低</strong></td><td>success_rate</td><td class="mono">&lt; 95%</td><td>连续 15 分钟</td><td><span class="badge badge-warning">警告</span></td><td><span class="badge badge-success">启用</span></td><td class="col-actions"><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除告警规则" data-confirm-msg="确定删除告警规则「Agent 成功率过低」吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除告警规则（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></td></tr>
+                    <tr><td><strong>平均响应时长过高</strong></td><td>avg_latency_ms</td><td class="mono">&gt; 3000ms</td><td>连续 5 分钟</td><td><span class="badge badge-warning">警告</span></td><td><span class="badge badge-success">启用</span></td><td class="col-actions"><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除告警规则" data-confirm-msg="确定删除告警规则「平均响应时长过高」吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除告警规则（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></td></tr>
+                    <tr><td><strong>模型调用费用超预算</strong></td><td>daily_cost</td><td class="mono">&gt; ¥500</td><td>当日累计</td><td><span class="badge badge-info">提示</span></td><td><span class="badge badge-success">启用</span></td><td class="col-actions"><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除告警规则" data-confirm-msg="确定删除告警规则「模型调用费用超预算」吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除告警规则（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></td></tr>
+                    <tr><td><strong>工具调用失败率</strong></td><td>tool_failure_rate</td><td class="mono">&gt; 5%</td><td>连续 10 分钟</td><td><span class="badge badge-info">提示</span></td><td><span class="badge badge-neutral">停用</span></td><td class="col-actions"><button class="action-btn is-warn" type="button" data-confirm data-confirm-title="删除告警规则" data-confirm-msg="确定删除告警规则「工具调用失败率」吗？" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除告警规则（演示）" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 系统配置（后端待实现） -->
+        <div class="tab-panel" data-tab-panel="settings">
+          <div class="notice notice-info mb-10">
+            <svg class="icon icon-sm"><use href="#i-info"/></svg>
+            <span><strong>后端待实现模块：</strong>系统配置页面当前仅要求登录即可访问，不定义权限码；以下表单为前端演示数据。</span>
+          </div>
+          <div class="grid grid-12">
+            <section class="card span-7">
+              <div class="card-head bordered"><div><h2 class="card-title">平台基础配置</h2><p class="card-sub">系统名称与默认模型参数（演示）</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field full"><label class="label" for="setName">系统名称</label><input class="input" id="setName" type="text" value="辰光 Agent 平台"></div>
+                  <div class="field"><label class="label" for="setModel">默认模型</label><select class="select" id="setModel"><option>DeepSeek-V3（默认）</option><option>GPT-4o</option><option>Claude-Sonnet-4</option></select></div>
+                  <div class="field"><label class="label" for="setTemp">默认温度</label><input class="input" id="setTemp" type="text" value="0.3"></div>
+                  <div class="field full"><label class="label" for="setWelcome">平台公告</label><textarea class="textarea" id="setWelcome" rows="2">欢迎使用辰光 Agent 平台，如有问题请联系系统管理员。</textarea></div>
+                </div>
+                <div class="row mt-16">
+                  <button class="btn btn-primary" type="button" data-demo-toast="系统配置已保存（演示）"><svg class="icon icon-sm"><use href="#i-check"/></svg>保存配置</button>
+                </div>
+              </div>
+            </section>
+            <section class="card span-5">
+              <div class="card-head bordered"><div><h2 class="card-title">邮件服务（SMTP）</h2><p class="card-sub">用于发送告警与账号通知（演示）</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field full"><label class="label" for="smtpHost">SMTP 主机</label><input class="input" id="smtpHost" type="text" placeholder="smtp.example.com"></div>
+                  <div class="field"><label class="label" for="smtpPort">端口</label><input class="input" id="smtpPort" type="text" placeholder="465"></div>
+                  <div class="field"><label class="label" for="smtpFrom">发件邮箱</label><input class="input" id="smtpFrom" type="text" placeholder="noreply@example.com"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 分配角色弹窗 -->
+<div class="modal-backdrop" id="assignRoleModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="assignRoleTitle">
+    <div class="modal-head">
+      <span class="modal-icon info"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <h2 class="modal-title" id="assignRoleTitle">分配角色 · operator</h2>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p>一个用户可绑定多个角色，最终权限为所有角色权限的并集，保存后下一次请求即生效。</p>
+      <div class="stack-sm mt-10">
+        <label class="check"><input type="checkbox" data-role-code="admin"><span><b>管理员</b> <span class="muted">（admin · 48 条权限）</span></span></label>
+        <label class="check"><input type="checkbox" checked data-role-code="operator"><span><b>运营人员</b> <span class="muted">（operator · 9 条只读权限）</span></span></label>
+        <label class="check"><input type="checkbox" data-role-code="data-analyst"><span><b>数据分析组</b> <span class="muted">（data-analyst · 8 条权限）</span></span></label>
+        <label class="check"><input type="checkbox" data-role-code="content-team"><span><b>内容团队</b> <span class="muted">（content-team · 12 条权限）</span></span></label>
+        <label class="check"><input type="checkbox" data-role-code="viewer"><span><b>体验角色</b> <span class="muted">（viewer · 3 条只读权限）</span></span></label>
+      </div>
+      <p class="muted mt-10 fs-12">提示：分配角色弹窗同时需要 user:update、user:list 与 role:list 权限。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-modal-close>取消</button>
+      <button class="btn btn-primary" type="button" data-modal-close data-demo-toast="已保存用户角色（原型演示）">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分配权限弹窗 -->
+<div class="modal-backdrop" id="permModal" aria-hidden="true">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="permModalTitle">
+    <div class="modal-head">
+      <span class="modal-icon info"><svg class="icon"><use href="#i-key"/></svg></span>
+      <h2 class="modal-title" id="permModalTitle">分配权限 · 运营人员</h2>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p>勾选该角色拥有的权限码（共 48 条，平铺展示；权限码清单以 PRD FR-3.2 为准）。保存后绑定该角色的用户下一次请求即按新权限判定。</p>
+      <div class="perm-grid mt-10">
+        <label class="check"><input type="checkbox" checked><code>user:list</code></label>
+        <label class="check"><input type="checkbox"><code>user:create</code></label>
+        <label class="check"><input type="checkbox"><code>user:update</code></label>
+        <label class="check"><input type="checkbox"><code>user:delete</code></label>
+        <label class="check"><input type="checkbox" checked><code>role:list</code></label>
+        <label class="check"><input type="checkbox"><code>role:create</code></label>
+        <label class="check"><input type="checkbox"><code>role:update</code></label>
+        <label class="check"><input type="checkbox"><code>role:delete</code></label>
+        <label class="check"><input type="checkbox"><code>role:assign</code></label>
+        <label class="check"><input type="checkbox" checked><code>permission:list</code></label>
+        <label class="check"><input type="checkbox"><code>permission:create</code></label>
+        <label class="check"><input type="checkbox"><code>permission:update</code></label>
+        <label class="check"><input type="checkbox"><code>permission:delete</code></label>
+        <label class="check"><input type="checkbox" checked><code>provider:list</code></label>
+        <label class="check"><input type="checkbox"><code>provider:create</code></label>
+        <label class="check"><input type="checkbox"><code>provider:update</code></label>
+        <label class="check"><input type="checkbox"><code>provider:delete</code></label>
+        <label class="check"><input type="checkbox"><code>provider:test</code></label>
+        <label class="check"><input type="checkbox" checked><code>model:list</code></label>
+        <label class="check"><input type="checkbox"><code>model:create</code></label>
+        <label class="check"><input type="checkbox"><code>model:update</code></label>
+        <label class="check"><input type="checkbox"><code>model:delete</code></label>
+        <label class="check"><input type="checkbox" checked><code>prompt:list</code></label>
+        <label class="check"><input type="checkbox"><code>prompt:create</code></label>
+        <label class="check"><input type="checkbox"><code>prompt:update</code></label>
+        <label class="check"><input type="checkbox"><code>prompt:delete</code></label>
+        <label class="check"><input type="checkbox"><code>prompt:publish</code></label>
+        <label class="check"><input type="checkbox"><code>prompt:rollback</code></label>
+        <label class="check"><input type="checkbox" checked><code>agent:list</code></label>
+        <label class="check"><input type="checkbox"><code>agent:create</code></label>
+        <label class="check"><input type="checkbox"><code>agent:update</code></label>
+        <label class="check"><input type="checkbox"><code>agent:delete</code></label>
+        <label class="check"><input type="checkbox"><code>agent:status</code></label>
+        <label class="check"><input type="checkbox"><code>agent:publish</code></label>
+        <label class="check"><input type="checkbox"><code>agent:rollback</code></label>
+        <label class="check"><input type="checkbox" checked><code>knowledge:list</code></label>
+        <label class="check"><input type="checkbox"><code>knowledge:create</code></label>
+        <label class="check"><input type="checkbox"><code>knowledge:update</code></label>
+        <label class="check"><input type="checkbox"><code>knowledge:delete</code></label>
+        <label class="check"><input type="checkbox"><code>knowledge:upload</code></label>
+        <label class="check"><input type="checkbox"><code>knowledge:retry</code></label>
+        <label class="check"><input type="checkbox"><code>knowledge:test</code></label>
+        <label class="check"><input type="checkbox" checked><code>tool:list</code></label>
+        <label class="check"><input type="checkbox"><code>tool:create</code></label>
+        <label class="check"><input type="checkbox"><code>tool:update</code></label>
+        <label class="check"><input type="checkbox"><code>tool:delete</code></label>
+        <label class="check"><input type="checkbox"><code>tool:status</code></label>
+        <label class="check"><input type="checkbox"><code>tool:test</code></label>
+      </div>
+      <p class="muted mt-10 fs-12">提示：分配权限弹窗同时需要 role:assign 与 permission:list 权限。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-modal-close>取消</button>
+      <button class="btn btn-primary" type="button" data-modal-close data-demo-toast="已保存角色权限，下一次请求即生效（原型演示）">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

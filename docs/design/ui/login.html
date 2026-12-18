@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-role="admin">
+<div class="login-page">
+  <aside class="login-aside">
+    <a class="brand" href="login.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+
+    <svg class="login-beam" viewBox="0 0 680 680" aria-hidden="true">
+      <defs>
+        <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7FD3FF" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#2F6BFF" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="beamGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#6FC3FF" stop-opacity=".38"/>
+          <stop offset="1" stop-color="#6FC3FF" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="560" cy="560" r="230" fill="url(#beamGlow)"/>
+      <g fill="none" stroke="url(#beamGrad)" stroke-width="1.2">
+        <circle cx="560" cy="560" r="120"/>
+        <circle cx="560" cy="560" r="200"/>
+        <circle cx="560" cy="560" r="290"/>
+        <circle cx="560" cy="560" r="390"/>
+        <circle cx="560" cy="560" r="500"/>
+        <circle cx="560" cy="560" r="620"/>
+      </g>
+      <g fill="#9CD8FF">
+        <circle cx="410" cy="352" r="2.5" opacity=".8"/>
+        <circle cx="280" cy="430" r="2" opacity=".55"/>
+        <circle cx="470" cy="248" r="2" opacity=".6"/>
+        <circle cx="180" cy="520" r="1.8" opacity=".5"/>
+      </g>
+    </svg>
+
+    <div class="login-hero">
+      <span class="eyebrow"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg>辰光 Agent · V3</span>
+      <h1>让每个 Agent<br>都成为<em>可靠的生产力</em></h1>
+      <p>从 Agent 编排、知识库检索到模型与工具管理，一套平台完成企业级 AI 应用的全生命周期治理，并内置细粒度的 RBAC 权限体系。</p>
+      <ul class="login-features">
+        <li><span class="lf-ico"><svg class="icon icon-sm"><use href="#i-bot"/></svg></span>Agent 全生命周期管理与版本回滚</li>
+        <li><span class="lf-ico"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>知识库 RAG：文档解析、分段与检索测试</li>
+        <li><span class="lf-ico"><svg class="icon icon-sm"><use href="#i-shield-check"/></svg></span>48 条权限码 · 菜单 / 路由 / 按钮三级管控</li>
+      </ul>
+    </div>
+
+    <div class="login-foot">
+      <span>辰光 Agent Platform</span><span class="sep"></span><span>企业级智能 Agent 管理平台</span><span class="sep"></span><span class="mono">v3.0</span>
+    </div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-box">
+      <h2>欢迎回来</h2>
+      <p class="lead">登录你的工作空间，继续管理 Agent 与知识资产。</p>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <div id="loginError" class="login-error" role="alert">
+          <svg class="icon icon-sm"><use href="#i-alert-triangle"/></svg>
+          <span id="loginErrorText"></span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="loginUsername">用户名</label>
+          <div class="login-field">
+            <svg class="icon"><use href="#i-user"/></svg>
+            <input class="input" id="loginUsername" name="username" type="text" placeholder="请输入用户名" autocomplete="username">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="loginPassword">密码</label>
+          <div class="login-field">
+            <svg class="icon"><use href="#i-lock"/></svg>
+            <input class="input has-toggle" id="loginPassword" name="password" type="password" placeholder="请输入密码" autocomplete="current-password">
+            <button class="toggle-pw" type="button" data-toggle-pw="#loginPassword" aria-label="显示密码"><svg class="icon"><use href="#i-eye"/></svg></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="loginCaptcha">验证码</label>
+          <div class="captcha-row">
+            <div class="login-field">
+              <svg class="icon"><use href="#i-shield"/></svg>
+              <input class="input" id="loginCaptcha" name="captcha_code" type="text" placeholder="请输入验证码" maxlength="4" autocomplete="off">
+            </div>
+            <button class="captcha-box" id="captchaBox" type="button" title="点击刷新验证码" aria-label="点击刷新验证码">
+              <canvas id="captchaCanvas" width="124" height="44"></canvas>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-row">
+          <label class="check"><input type="checkbox" checked>记住登录状态</label>
+          <a class="link" href="#" data-demo-toast="请联系系统管理员重置密码（原型演示）">忘记密码？</a>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" id="loginBtn" type="submit">登录</button>
+      </form>
+
+      <div class="demo-hint">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>演示账号 <span class="mono">admin</span> / <span class="mono">123456</span></span>
+        <button type="button" id="fillDemo">一键填入</button>
+      </div>
+      <p class="login-tip">只读演示账号：<span class="mono">operator</span> / <span class="mono">123456</span>（以运营人员只读视角登录）</p>
+
+      <p class="login-copyright">© 2026 辰光 Agent Platform · 需管理员开通账号</p>
+    </div>
+  </main>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

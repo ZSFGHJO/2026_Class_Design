@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工具管理 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="tools" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">业务中心</span><span class="crumb-sep">/</span><span class="crumb-current">工具管理</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" data-page-perm="tool:list">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">工具管理</h1>
+          <p class="page-sub">注册内置工具、HTTP API 与自定义函数，供 Agent 在对话中按需调用。</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" type="button" data-perm="tool:create" data-demo-toast="打开「创建工具」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>创建工具</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-wrench"/></svg></span>
+          <div class="stat-body"><div class="stat-label">全部工具</div><div class="stat-value">10</div><div class="stat-foot">8 个启用 · 1 个禁用 · 1 个错误</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-globe"/></svg></span>
+          <div class="stat-body"><div class="stat-label">HTTP API</div><div class="stat-value">5</div><div class="stat-foot">3 个自定义函数 · 2 个内置</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-zap"/></svg></span>
+          <div class="stat-body"><div class="stat-label">7 日调用次数</div><div class="stat-value">6,420</div><div class="stat-foot"><span class="delta up">+9.8%</span>较上周</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span>
+          <div class="stat-body"><div class="stat-label">平均成功率</div><div class="stat-value">97.4<small>%</small></div><div class="stat-foot">平均延迟 <b class="mono">214ms</b></div></div>
+        </div>
+      </div>
+
+      <section class="card mt-16">
+        <div class="card-head">
+          <div class="toolbar flex-1">
+            <label class="search-box">
+              <svg class="icon icon-sm"><use href="#i-search"/></svg>
+              <input type="search" placeholder="搜索工具名称或描述…" aria-label="搜索工具" data-filter="#toolTable">
+            </label>
+            <select class="select" aria-label="按类型筛选">
+              <option>全部类型</option>
+              <option>内置</option>
+              <option>HTTP API</option>
+              <option>自定义函数</option>
+            </select>
+            <select class="select" aria-label="按状态筛选">
+              <option>全部状态</option>
+              <option>启用</option>
+              <option>禁用</option>
+              <option>错误</option>
+            </select>
+            <span class="muted fs-12" data-filter-count="#toolTable"></span>
+          </div>
+        </div>
+        <div class="card-body flush">
+          <div class="table-wrap">
+            <table class="table" id="toolTable">
+              <thead>
+                <tr>
+                  <th>工具名称</th>
+                  <th>类型</th>
+                  <th class="col-num">7 日调用</th>
+                  <th>成功率</th>
+                  <th class="col-num">平均延迟</th>
+                  <th>状态</th>
+                  <th class="col-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-wrench"/></svg></span><div><strong>订单查询</strong><div class="cell-sub">按订单号查询状态与明细 · GET /api/orders/{id}</div></div></div></td>
+                  <td><span class="tag tag-blue">HTTP API</span></td>
+                  <td class="col-num">1,842</td>
+                  <td><div class="rate"><span class="rate-bar"><i class="w-99"></i></span><span class="rate-num">99.1%</span></div></td>
+                  <td class="col-num mono">212ms</td>
+                  <td><span class="badge badge-success">启用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn is-active" type="button" data-perm="tool:status" data-demo-toast="已禁用「订单查询」（原型演示）" title="禁用" aria-label="禁用"><svg class="icon icon-sm"><use href="#i-pause"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「订单查询」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「订单查询」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-wrench"/></svg></span><div><strong>物流追踪</strong><div class="cell-sub">查询运单轨迹与预计送达时间 · GET /api/logistics/{no}</div></div></div></td>
+                  <td><span class="tag tag-blue">HTTP API</span></td>
+                  <td class="col-num">1,286</td>
+                  <td><div class="rate"><span class="rate-bar"><i class="w-98"></i></span><span class="rate-num">98.4%</span></div></td>
+                  <td class="col-num mono">286ms</td>
+                  <td><span class="badge badge-success">启用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn is-active" type="button" data-perm="tool:status" data-demo-toast="已禁用「物流追踪」（原型演示）" title="禁用" aria-label="禁用"><svg class="icon icon-sm"><use href="#i-pause"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「物流追踪」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「物流追踪」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon sky"><svg class="icon"><use href="#i-terminal"/></svg></span><div><strong>工单创建</strong><div class="cell-sub">创建 IT 服务台工单并返回工单号</div></div></div></td>
+                  <td><span class="tag tag-teal">自定义函数</span></td>
+                  <td class="col-num">864</td>
+                  <td><div class="rate"><span class="rate-bar"><i class="w-98"></i></span><span class="rate-num">97.8%</span></div></td>
+                  <td class="col-num mono">148ms</td>
+                  <td><span class="badge badge-success">启用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn is-active" type="button" data-perm="tool:status" data-demo-toast="已禁用「工单创建」（原型演示）" title="禁用" aria-label="禁用"><svg class="icon icon-sm"><use href="#i-pause"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「工单创建」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「工单创建」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon slate"><svg class="icon"><use href="#i-zap"/></svg></span><div><strong>天气查询</strong><div class="cell-sub">平台内置：查询指定城市的实时天气</div></div></div></td>
+                  <td><span class="tag">内置</span></td>
+                  <td class="col-num">642</td>
+                  <td><div class="rate"><span class="rate-bar"><i class="w-99"></i></span><span class="rate-num">99.6%</span></div></td>
+                  <td class="col-num mono">96ms</td>
+                  <td><span class="badge badge-success">启用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn is-active" type="button" data-perm="tool:status" data-demo-toast="已禁用「天气查询」（原型演示）" title="禁用" aria-label="禁用"><svg class="icon icon-sm"><use href="#i-pause"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「天气查询」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「天气查询」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-book"/></svg></span><div><strong>知识库检索</strong><div class="cell-sub">平台内置：按知识库与查询语句召回分段</div></div></div></td>
+                  <td><span class="tag">内置</span></td>
+                  <td class="col-num">2,140</td>
+                  <td><div class="rate"><span class="rate-bar"><i class="w-99"></i></span><span class="rate-num">98.9%</span></div></td>
+                  <td class="col-num mono">124ms</td>
+                  <td><span class="badge badge-success">启用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn is-active" type="button" data-perm="tool:status" data-demo-toast="已禁用「知识库检索」（原型演示）" title="禁用" aria-label="禁用"><svg class="icon icon-sm"><use href="#i-pause"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「知识库检索」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「知识库检索」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon amber"><svg class="icon"><use href="#i-globe"/></svg></span><div><strong>邮件发送</strong><div class="cell-sub">通过企业 SMTP 发送通知邮件 · POST /api/mail/send</div></div></div></td>
+                  <td><span class="tag tag-blue">HTTP API</span></td>
+                  <td class="col-num">318</td>
+                  <td><div class="rate"><span class="rate-bar warn"><i class="w-95"></i></span><span class="rate-num">95.2%</span></div></td>
+                  <td class="col-num mono">420ms</td>
+                  <td><span class="badge badge-success">启用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn is-active" type="button" data-perm="tool:status" data-demo-toast="已禁用「邮件发送」（原型演示）" title="禁用" aria-label="禁用"><svg class="icon icon-sm"><use href="#i-pause"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「邮件发送」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「邮件发送」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon slate"><svg class="icon"><use href="#i-terminal"/></svg></span><div><strong>汇率换算</strong><div class="cell-sub">按实时汇率换算币种金额</div></div></div></td>
+                  <td><span class="tag tag-teal">自定义函数</span></td>
+                  <td class="col-num">0</td>
+                  <td><span class="muted">—</span></td>
+                  <td class="col-num mono">—</td>
+                  <td><span class="badge badge-neutral">禁用</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-perm="tool:status" data-demo-toast="已启用「汇率换算」（原型演示）" title="启用" aria-label="启用"><svg class="icon icon-sm"><use href="#i-play"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「汇率换算」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「汇率换算」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main"><span class="cell-icon amber"><svg class="icon"><use href="#i-globe"/></svg></span><div><strong>日历同步</strong><div class="cell-sub">错误：API 凭证校验失败，请检查配置</div></div></div></td>
+                  <td><span class="tag tag-blue">HTTP API</span></td>
+                  <td class="col-num">0</td>
+                  <td><span class="muted">—</span></td>
+                  <td class="col-num mono">—</td>
+                  <td><span class="badge badge-warning">错误</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-perm="tool:status" data-demo-toast="已启用「日历同步」（原型演示）" title="启用" aria-label="启用"><svg class="icon icon-sm"><use href="#i-play"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:test" data-demo-toast="打开工具测试面板（原型演示）" title="测试" aria-label="测试"><svg class="icon icon-sm"><use href="#i-activity"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="tool:update" data-demo-toast="打开工具编辑表单（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="tool:delete" data-confirm data-confirm-title="删除工具" data-confirm-msg="确定删除工具「日历同步」吗？绑定该工具的 Agent 将无法继续调用。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除工具「日历同步」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>显示第 1–8 条，共 10 条</span>
+            <span class="spacer"></span>
+            <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+            <button class="page-btn active" type="button">1</button>
+            <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）">2</button>
+            <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）" aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

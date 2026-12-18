@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能客服助手 · Agent 详情 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="agents" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">业务中心</span><span class="crumb-sep">/</span><a class="crumb-muted" href="agents.html">Agent 管理</a><span class="crumb-sep">/</span><span class="crumb-current">智能客服助手</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" data-page-perm="agent:list">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="row mb-10">
+        <a class="btn btn-ghost btn-sm" href="agents.html"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>返回 Agent 列表</a>
+      </div>
+
+      <section class="detail-head">
+        <span class="avatar avatar-lg">客</span>
+        <div class="flex-1">
+          <div class="detail-title">
+            <h1>智能客服助手</h1>
+            <span class="badge badge-success">运行中</span>
+            <span class="tag tag-blue">对话型</span>
+            <span class="tag"><span class="mono">v1.2</span></span>
+          </div>
+          <p class="detail-desc">面向售后场景的多轮问答 Agent，接入知识库「产品文档库」并绑定订单查询、物流追踪与工单创建工具，支持 7×24 小时自动应答。</p>
+          <div class="detail-meta">
+            <span><svg class="icon icon-sm"><use href="#i-layers"/></svg>绑定模型 <b class="mono">DeepSeek-V3</b></span>
+            <span><svg class="icon icon-sm"><use href="#i-book"/></svg>知识库「产品文档库」</span>
+            <span><svg class="icon icon-sm"><use href="#i-wrench"/></svg>3 个工具</span>
+            <span><svg class="icon icon-sm"><use href="#i-clock"/></svg>最近更新 2026-12-18 14:20</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-outline" type="button" data-tab-target="versions"><svg class="icon icon-sm"><use href="#i-scroll"/></svg>版本历史</button>
+          <button class="btn btn-outline" type="button" data-perm="agent:update" data-demo-toast="进入 Agent 编辑表单（原型演示）"><svg class="icon icon-sm"><use href="#i-edit"/></svg>编辑</button>
+          <button class="btn btn-soft" type="button" data-perm="agent:status" data-confirm data-confirm-title="停止 Agent" data-confirm-msg="停止后「智能客服助手」将不再响应新的对话请求，已产生的会话不受影响。确认停止吗？" data-confirm-ok="停止" data-confirm-tone="warn" data-confirm-done="已停止「智能客服助手」"><svg class="icon icon-sm"><use href="#i-pause"/></svg>停止</button>
+        </div>
+      </section>
+
+      <div class="mt-16" data-tab-scope>
+        <div class="tabs tabs-standalone">
+          <button class="tab active" type="button" data-tab-target="overview"><svg class="icon icon-sm"><use href="#i-grid"/></svg>概览</button>
+          <button class="tab" type="button" data-tab-target="config"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>配置</button>
+          <button class="tab" type="button" data-tab-target="versions"><svg class="icon icon-sm"><use href="#i-scroll"/></svg>版本历史<span class="tab-count">4</span></button>
+          <button class="tab" type="button" data-tab-target="monitor"><svg class="icon icon-sm"><use href="#i-activity"/></svg>监控</button>
+        </div>
+
+        <!-- 概览 -->
+        <div class="tab-panel active" data-tab-panel="overview">
+          <div class="grid grid-12">
+            <section class="card span-4">
+              <div class="card-head">
+                <div><h2 class="card-title">基本信息</h2><p class="card-sub">Agent 基础属性与归属</p></div>
+              </div>
+              <div class="card-body">
+                <dl class="kv">
+                  <dt>Agent 名称</dt><dd>智能客服助手</dd>
+                  <dt>类型</dt><dd>对话型（conversation）</dd>
+                  <dt>状态</dt><dd><span class="badge badge-success">运行中</span></dd>
+                  <dt>绑定模型</dt><dd><span class="mono">DeepSeek-V3</span></dd>
+                  <dt>当前版本</dt><dd><span class="mono">v1.2</span>（2026-12-18 发布）</dd>
+                  <dt>创建人</dt><dd>admin</dd>
+                  <dt>创建时间</dt><dd class="mono">2026-11-02 10:24</dd>
+                  <dt>最近更新</dt><dd class="mono">2026-12-18 14:20</dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="card span-8">
+              <div class="card-head">
+                <div><h2 class="card-title">调用表现</h2><p class="card-sub">近 7 日调用量与响应表现</p></div>
+                <div class="card-extra"><span class="badge badge-success">优于同类 92%</span></div>
+              </div>
+              <div class="card-body">
+                <div class="mini-metrics">
+                  <div class="mini-metric"><span>7 日调用</span><b>3,842<small>+11.2%</small></b></div>
+                  <div class="mini-metric"><span>成功率</span><b>99.2%</b></div>
+                  <div class="mini-metric"><span>平均响应</span><b>1.08s</b></div>
+                  <div class="mini-metric"><span>平均 Token</span><b>1,240</b></div>
+                </div>
+                <svg class="chart mt-14" viewBox="0 0 700 170" role="img" aria-label="智能客服助手近 7 日调用折线图">
+                  <defs>
+                    <linearGradient id="areaGradAgent" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#2F6BFF" stop-opacity=".24"/>
+                      <stop offset="1" stop-color="#2F6BFF" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line class="grid-line" x1="46" y1="10" x2="690" y2="10"/>
+                  <line class="grid-line" x1="46" y1="46" x2="690" y2="46"/>
+                  <line class="grid-line" x1="46" y1="82" x2="690" y2="82"/>
+                  <line class="grid-line" x1="46" y1="118" x2="690" y2="118"/>
+                  <line class="grid-line" x1="46" y1="154" x2="690" y2="154"/>
+                  <text class="axis-label" x="10" y="14">800</text>
+                  <text class="axis-label" x="10" y="50">600</text>
+                  <text class="axis-label" x="10" y="86">400</text>
+                  <text class="axis-label" x="10" y="122">200</text>
+                  <text class="axis-label" x="24" y="158">0</text>
+                  <path class="area" fill="url(#areaGradAgent)" d="M66 118 C 104 112, 130 96, 168 102 C 206 108, 228 72, 266 78 C 304 84, 326 60, 364 66 C 402 72, 424 40, 462 44 C 500 48, 522 58, 560 36 C 598 14, 626 30, 664 20 L 664 154 L 66 154 Z"/>
+                  <path class="line" d="M66 118 C 104 112, 130 96, 168 102 C 206 108, 228 72, 266 78 C 304 84, 326 60, 364 66 C 402 72, 424 40, 462 44 C 500 48, 522 58, 560 36 C 598 14, 626 30, 664 20"/>
+                  <circle class="dot" cx="462" cy="44" r="4"/>
+                  <circle class="dot" cx="664" cy="20" r="4.5"/>
+                  <text class="axis-label" x="46" y="170">12-12</text>
+                  <text class="axis-label" x="148" y="170">12-13</text>
+                  <text class="axis-label" x="246" y="170">12-14</text>
+                  <text class="axis-label" x="344" y="170">12-15</text>
+                  <text class="axis-label" x="442" y="170">12-16</text>
+                  <text class="axis-label" x="540" y="170">12-17</text>
+                  <text class="axis-label" x="630" y="170">12-18</text>
+                </svg>
+              </div>
+            </section>
+          </div>
+
+          <div class="grid grid-12 mt-16">
+            <section class="card span-6">
+              <div class="card-head">
+                <div><h2 class="card-title">系统提示词</h2><p class="card-sub">角色设定与回答约束（节选）</p></div>
+                <div class="card-extra"><span class="tag tag-blue">Prompt 模板 · 客服应答 v2</span></div>
+              </div>
+              <div class="card-body">
+                <pre class="prompt-box">你是辰光科技的售后客服助手。请基于知识库内容回答用户问题，
+语气专业、简洁、有同理心。回答时遵循以下规则：
+1. 不确定的信息不要编造，告知用户将转接人工客服；
+2. 涉及订单与物流时，先调用对应工具获取最新数据；
+3. 每个回答不超过 200 字，必要时使用分点说明。
+用户问题：{{user_question}}
+检索上下文：{{context}}</pre>
+              </div>
+            </section>
+
+            <section class="card span-6">
+              <div class="card-head">
+                <div><h2 class="card-title">RAG 与工具</h2><p class="card-sub">知识检索与可调用工具配置</p></div>
+                <div class="card-extra"><a class="btn btn-ghost btn-sm" href="knowledge.html">知识库<svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></a></div>
+              </div>
+              <div class="card-body">
+                <ul class="check-list">
+                  <li>
+                    <span class="cl-ico"><svg class="icon icon-sm"><use href="#i-book"/></svg></span>
+                    <span><b>产品文档库</b> · 检索策略 hybrid</span>
+                    <span class="cl-meta mono">top_k 5 · 阈值 0.75</span>
+                  </li>
+                  <li>
+                    <span class="cl-ico teal"><svg class="icon icon-sm"><use href="#i-wrench"/></svg></span>
+                    <span><b>订单查询</b> · HTTP API</span>
+                    <span class="cl-meta"><span class="badge badge-success no-dot">已启用</span></span>
+                  </li>
+                  <li>
+                    <span class="cl-ico teal"><svg class="icon icon-sm"><use href="#i-wrench"/></svg></span>
+                    <span><b>物流追踪</b> · HTTP API</span>
+                    <span class="cl-meta"><span class="badge badge-success no-dot">已启用</span></span>
+                  </li>
+                  <li>
+                    <span class="cl-ico"><svg class="icon icon-sm"><use href="#i-wrench"/></svg></span>
+                    <span><b>工单创建</b> · 自定义函数</span>
+                    <span class="cl-meta"><span class="badge badge-success no-dot">已启用</span></span>
+                  </li>
+                </ul>
+                <div class="divider"></div>
+                <div class="row-between">
+                  <span class="muted fs-12">高级配置</span>
+                  <span class="mono">temperature 0.3 · max_tokens 2048 · timeout 30s</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 配置 -->
+        <div class="tab-panel" data-tab-panel="config">
+          <div class="grid grid-12">
+            <section class="card span-7">
+              <div class="card-head bordered"><div><h2 class="card-title">基础配置</h2><p class="card-sub">名称、描述与系统提示词</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field"><label class="label" for="cfgName">Agent 名称</label><input class="input" id="cfgName" type="text" value="智能客服助手"></div>
+                  <div class="field"><label class="label" for="cfgType">类型</label><select class="select" id="cfgType"><option>对话型（conversation）</option><option>工具型（tool）</option><option>分析型（analysis）</option><option>创作型（creative）</option><option>工作流（workflow）</option></select></div>
+                  <div class="field full"><label class="label" for="cfgDesc">描述</label><textarea class="textarea" id="cfgDesc" rows="2">面向售后场景的多轮问答 Agent，接入知识库与订单、物流、工单工具。</textarea></div>
+                  <div class="field full"><label class="label" for="cfgPrompt">系统提示词</label><textarea class="textarea" id="cfgPrompt" rows="5">你是辰光科技的售后客服助手。请基于知识库内容回答用户问题，语气专业、简洁、有同理心。不确定的信息不要编造，告知用户将转接人工客服。</textarea></div>
+                </div>
+              </div>
+            </section>
+            <section class="card span-5">
+              <div class="card-head bordered"><div><h2 class="card-title">模型与高级配置</h2><p class="card-sub">绑定的模型与推理参数</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field full"><label class="label" for="cfgModel">绑定模型</label><select class="select" id="cfgModel"><option>DeepSeek-V3（默认）</option><option>GPT-4o</option><option>Claude-Sonnet-4</option><option>Qwen-Max</option></select></div>
+                  <div class="field"><label class="label" for="cfgTemp">Temperature</label><input class="input" id="cfgTemp" type="text" value="0.3"></div>
+                  <div class="field"><label class="label" for="cfgTokens">Max Tokens</label><input class="input" id="cfgTokens" type="text" value="2048"></div>
+                  <div class="field"><label class="label" for="cfgKb">知识库</label><select class="select" id="cfgKb"><option>产品文档库</option><option>不启用 RAG</option></select></div>
+                  <div class="field"><label class="label" for="cfgTopK">top_k</label><input class="input" id="cfgTopK" type="text" value="5"></div>
+                </div>
+                <div class="row mt-16">
+                  <button class="btn btn-primary" type="button" data-perm="agent:update" data-demo-toast="配置已保存（原型演示）"><svg class="icon icon-sm"><use href="#i-check"/></svg>保存配置</button>
+                  <button class="btn btn-outline" type="button" data-demo-toast="已取消修改（原型演示）">取消</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 版本历史 -->
+        <div class="tab-panel" data-tab-panel="versions">
+          <section class="card">
+            <div class="card-head bordered">
+              <div><h2 class="card-title">版本历史</h2><p class="card-sub">每次发布生成一份配置快照，可回滚到任意历史版本</p></div>
+              <div class="card-extra">
+                <button class="btn btn-primary btn-sm" type="button" data-perm="agent:publish" data-demo-toast="发布新版本 v1.3（原型演示）"><svg class="icon icon-sm"><use href="#i-send"/></svg>发布新版本</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>版本</th><th>变更说明</th><th>发布者</th><th>发布时间</th><th>状态</th><th class="col-actions">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong class="mono">v1.2</strong></td>
+                      <td>接入「产品文档库」RAG 检索，新增工单创建工具，优化转人工话术。</td>
+                      <td>admin</td>
+                      <td class="muted mono">2026-12-18 14:20</td>
+                      <td><span class="badge badge-info">当前版本</span></td>
+                      <td class="col-actions"><span class="muted fs-12">—</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong class="mono">v1.1</strong></td>
+                      <td>优化多轮上下文窗口，新增物流追踪工具调用。</td>
+                      <td>admin</td>
+                      <td class="muted mono">2026-12-05 09:36</td>
+                      <td><span class="badge badge-neutral">历史版本</span></td>
+                      <td class="col-actions"><button class="btn btn-outline btn-sm" type="button" data-perm="agent:rollback" data-confirm data-confirm-title="回滚到 v1.1" data-confirm-msg="回滚后当前配置将切换为 v1.1 的快照内容，新对话立即生效。确认回滚吗？" data-confirm-ok="确认回滚" data-confirm-done="已回滚到 v1.1（原型演示）"><svg class="icon icon-sm"><use href="#i-rotate-ccw"/></svg>回滚</button></td>
+                    </tr>
+                    <tr>
+                      <td><strong class="mono">v1.0</strong></td>
+                      <td>首个正式版本：售后问答主流程上线。</td>
+                      <td>admin</td>
+                      <td class="muted mono">2026-11-20 16:08</td>
+                      <td><span class="badge badge-neutral">历史版本</span></td>
+                      <td class="col-actions"><button class="btn btn-outline btn-sm" type="button" data-perm="agent:rollback" data-confirm data-confirm-title="回滚到 v1.0" data-confirm-msg="回滚后当前配置将切换为 v1.0 的快照内容，新对话立即生效。确认回滚吗？" data-confirm-ok="确认回滚" data-confirm-done="已回滚到 v1.0（原型演示）"><svg class="icon icon-sm"><use href="#i-rotate-ccw"/></svg>回滚</button></td>
+                    </tr>
+                    <tr>
+                      <td><strong class="mono">v0.9</strong></td>
+                      <td>内部验证版本：验证提示词与工具调用链路。</td>
+                      <td>admin</td>
+                      <td class="muted mono">2026-11-08 11:12</td>
+                      <td><span class="badge badge-neutral">历史版本</span></td>
+                      <td class="col-actions"><button class="btn btn-outline btn-sm" type="button" data-perm="agent:rollback" data-confirm data-confirm-title="回滚到 v0.9" data-confirm-msg="回滚后当前配置将切换为 v0.9 的快照内容，新对话立即生效。确认回滚吗？" data-confirm-ok="确认回滚" data-confirm-done="已回滚到 v0.9（原型演示）"><svg class="icon icon-sm"><use href="#i-rotate-ccw"/></svg>回滚</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 监控 -->
+        <div class="tab-panel" data-tab-panel="monitor">
+          <div class="grid grid-4">
+            <div class="stat"><span class="stat-icon"><svg class="icon icon-lg"><use href="#i-messages"/></svg></span><div class="stat-body"><div class="stat-label">今日对话</div><div class="stat-value">642</div><div class="stat-foot"><span class="delta up">+9.6%</span>较昨日</div></div></div>
+            <div class="stat"><span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span><div class="stat-body"><div class="stat-label">成功率</div><div class="stat-value">99.2<small>%</small></div><div class="stat-foot">共 1,204 次调用</div></div></div>
+            <div class="stat"><span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-clock"/></svg></span><div class="stat-body"><div class="stat-label">P95 响应时长</div><div class="stat-value">1.86<small>s</small></div><div class="stat-foot">平均值 1.08s</div></div></div>
+            <div class="stat"><span class="stat-icon amber"><svg class="icon icon-lg"><use href="#i-alert-triangle"/></svg></span><div class="stat-body"><div class="stat-label">失败调用</div><div class="stat-value">10</div><div class="stat-foot">主要为工具超时</div></div></div>
+          </div>
+          <section class="card mt-16">
+            <div class="card-head"><div><h2 class="card-title">响应时长分布</h2><p class="card-sub">近 24 小时 P50 / P95 响应时长</p></div></div>
+            <div class="card-body">
+              <div class="bar-row"><span class="bar-label">0 – 0.5s</span><div class="progress"><i class="w-42"></i></div><span class="bar-num">42%</span></div>
+              <div class="bar-row"><span class="bar-label">0.5 – 1s</span><div class="progress"><i class="w-30"></i></div><span class="bar-num">30%</span></div>
+              <div class="bar-row"><span class="bar-label">1 – 2s</span><div class="progress"><i class="w-18"></i></div><span class="bar-num">18%</span></div>
+              <div class="bar-row"><span class="bar-label">2 – 3s</span><div class="progress amber"><i class="w-10"></i></div><span class="bar-num">10%</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

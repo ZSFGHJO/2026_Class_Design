@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>产品文档库 · 知识库详情 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="knowledge" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">业务中心</span><span class="crumb-sep">/</span><a class="crumb-muted" href="knowledge.html">知识库管理</a><span class="crumb-sep">/</span><span class="crumb-current">产品文档库</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" data-page-perm="knowledge:list">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="row mb-10">
+        <a class="btn btn-ghost btn-sm" href="knowledge.html"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>返回知识库列表</a>
+      </div>
+
+      <section class="detail-head">
+        <span class="avatar avatar-lg"><svg class="icon icon-lg"><use href="#i-book"/></svg></span>
+        <div class="flex-1">
+          <div class="detail-title">
+            <h1>产品文档库</h1>
+            <span class="badge badge-success">就绪</span>
+            <span class="tag tag-blue">hybrid 检索</span>
+            <span class="tag">chunk 800 / 100</span>
+          </div>
+          <p class="detail-desc">产品手册、常见问题与接口文档，供客服助手与售前顾问等 Agent 进行检索增强回答。</p>
+          <div class="detail-meta">
+            <span><svg class="icon icon-sm"><use href="#i-cpu"/></svg>嵌入模型 <b class="mono">bge-large-zh-v1.5</b></span>
+            <span><svg class="icon icon-sm"><use href="#i-file"/></svg>文档 <b>42</b></span>
+            <span><svg class="icon icon-sm"><use href="#i-layers"/></svg>分段 <b>1,286</b></span>
+            <span><svg class="icon icon-sm"><use href="#i-clock"/></svg>更新于 2026-12-18 11:48</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-outline" type="button" data-perm="knowledge:test" data-tab-target="test"><svg class="icon icon-sm"><use href="#i-search"/></svg>检索测试</button>
+          <button class="btn btn-primary" type="button" data-perm="knowledge:upload" data-demo-toast="选择文件上传（原型演示）"><svg class="icon icon-sm"><use href="#i-upload"/></svg>上传文档</button>
+        </div>
+      </section>
+
+      <div class="mt-16" data-tab-scope>
+        <div class="tabs tabs-standalone">
+          <button class="tab active" type="button" data-tab-target="documents"><svg class="icon icon-sm"><use href="#i-file"/></svg>文档管理<span class="tab-count">42</span></button>
+          <button class="tab" type="button" data-tab-target="segments"><svg class="icon icon-sm"><use href="#i-layers"/></svg>分段管理<span class="tab-count">1,286</span></button>
+          <button class="tab" type="button" data-tab-target="overview"><svg class="icon icon-sm"><use href="#i-grid"/></svg>概览</button>
+          <button class="tab" type="button" data-tab-target="config"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>配置</button>
+          <button class="tab" type="button" data-tab-target="test" data-perm="knowledge:test"><svg class="icon icon-sm"><use href="#i-search"/></svg>检索测试</button>
+        </div>
+
+        <!-- 文档管理 -->
+        <div class="tab-panel active" data-tab-panel="documents">
+          <section class="card">
+            <div class="card-head">
+              <div class="toolbar flex-1">
+                <label class="search-box">
+                  <svg class="icon icon-sm"><use href="#i-search"/></svg>
+                  <input type="search" placeholder="搜索文件名…" aria-label="搜索文档" data-filter="#docTable">
+                </label>
+                <select class="select" aria-label="按文件类型筛选">
+                  <option>全部类型</option>
+                  <option>PDF</option>
+                  <option>DOCX</option>
+                  <option>MD</option>
+                  <option>HTML</option>
+                  <option>CSV</option>
+                </select>
+                <select class="select" aria-label="按状态筛选">
+                  <option>全部状态</option>
+                  <option>已完成</option>
+                  <option>处理中</option>
+                  <option>处理失败</option>
+                </select>
+                <span class="muted fs-12" data-filter-count="#docTable"></span>
+              </div>
+              <div class="card-extra">
+                <button class="btn btn-soft btn-sm" type="button" data-perm="knowledge:upload" data-demo-toast="选择文件上传（原型演示）"><svg class="icon icon-sm"><use href="#i-upload"/></svg>上传文档</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table" id="docTable">
+                  <thead>
+                    <tr>
+                      <th>文件名</th>
+                      <th>类型</th>
+                      <th class="col-num">大小</th>
+                      <th>状态</th>
+                      <th class="col-num">分段数</th>
+                      <th class="col-num">字数</th>
+                      <th>上传者</th>
+                      <th>上传时间</th>
+                      <th class="col-actions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-file"/></svg></span><div><strong>产品使用手册-v3.2.pdf</strong><div class="cell-sub">minio://kb/product-manual-v3.2.pdf</div></div></div></td>
+                      <td><span class="tag tag-blue">PDF</span></td>
+                      <td class="col-num mono">4.8 MB</td>
+                      <td><span class="badge badge-success">已完成</span></td>
+                      <td class="col-num">86</td>
+                      <td class="col-num">24,600</td>
+                      <td>admin</td>
+                      <td class="muted mono">12-18 11:48</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-tab-target="segments" title="查看分段" aria-label="查看分段"><svg class="icon icon-sm"><use href="#i-layers"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="knowledge:delete" data-confirm data-confirm-title="删除文档" data-confirm-msg="确定删除「产品使用手册-v3.2.pdf」吗？其 86 个分段将一并移除，检索结果会立即更新。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除文档「产品使用手册-v3.2.pdf」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-file"/></svg></span><div><strong>常见问题解答.docx</strong><div class="cell-sub">minio://kb/faq.docx</div></div></div></td>
+                      <td><span class="tag tag-teal">DOCX</span></td>
+                      <td class="col-num mono">1.2 MB</td>
+                      <td><span class="badge badge-success">已完成</span></td>
+                      <td class="col-num">42</td>
+                      <td class="col-num">9,860</td>
+                      <td>admin</td>
+                      <td class="muted mono">12-18 11:42</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-tab-target="segments" title="查看分段" aria-label="查看分段"><svg class="icon icon-sm"><use href="#i-layers"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="knowledge:delete" data-confirm data-confirm-title="删除文档" data-confirm-msg="确定删除「常见问题解答.docx」吗？其 42 个分段将一并移除，检索结果会立即更新。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除文档「常见问题解答.docx」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon sky"><svg class="icon"><use href="#i-file"/></svg></span><div><strong>安装与部署指南.md</strong><div class="cell-sub">minio://kb/deploy-guide.md</div></div></div></td>
+                      <td><span class="tag tag-sky">MD</span></td>
+                      <td class="col-num mono">186 KB</td>
+                      <td><span class="badge badge-success">已完成</span></td>
+                      <td class="col-num">24</td>
+                      <td class="col-num">5,420</td>
+                      <td>admin</td>
+                      <td class="muted mono">12-17 15:20</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-tab-target="segments" title="查看分段" aria-label="查看分段"><svg class="icon icon-sm"><use href="#i-layers"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="knowledge:delete" data-confirm data-confirm-title="删除文档" data-confirm-msg="确定删除「安装与部署指南.md」吗？其 24 个分段将一并移除，检索结果会立即更新。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除文档「安装与部署指南.md」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-file"/></svg></span><div><strong>接口变更记录.html</strong><div class="cell-sub">minio://kb/api-changelog.html</div></div></div></td>
+                      <td><span class="tag">HTML</span></td>
+                      <td class="col-num mono">420 KB</td>
+                      <td><span class="badge badge-info">处理中</span></td>
+                      <td class="col-num"><span class="muted">—</span></td>
+                      <td class="col-num"><span class="muted">—</span></td>
+                      <td>admin</td>
+                      <td class="muted mono">12-18 14:05</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-tab-target="segments" title="查看分段" aria-label="查看分段"><svg class="icon icon-sm"><use href="#i-layers"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="knowledge:delete" data-confirm data-confirm-title="删除文档" data-confirm-msg="确定删除「接口变更记录.html」吗？处理中的任务会被取消，已生成的分段将一并移除。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除文档「接口变更记录.html」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon amber"><svg class="icon"><use href="#i-file"/></svg></span><div><strong>故障排查清单.pdf</strong><div class="cell-sub">解析失败：文件加密，无法提取文本</div></div></div></td>
+                      <td><span class="tag tag-blue">PDF</span></td>
+                      <td class="col-num mono">2.1 MB</td>
+                      <td><span class="badge badge-warning">处理失败</span></td>
+                      <td class="col-num">0</td>
+                      <td class="col-num"><span class="muted">—</span></td>
+                      <td>admin</td>
+                      <td class="muted mono">12-18 13:50</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-perm="knowledge:retry" data-demo-toast="已重新提交处理：故障排查清单.pdf（原型演示）" title="重试" aria-label="重试"><svg class="icon icon-sm"><use href="#i-refresh"/></svg></button>
+                          <button class="action-btn" type="button" data-tab-target="segments" title="查看分段" aria-label="查看分段"><svg class="icon icon-sm"><use href="#i-layers"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="knowledge:delete" data-confirm data-confirm-title="删除文档" data-confirm-msg="确定删除「故障排查清单.pdf」吗？删除后不可恢复。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除文档「故障排查清单.pdf」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-file"/></svg></span><div><strong>退换货政策.csv</strong><div class="cell-sub">minio://kb/return-policy.csv</div></div></div></td>
+                      <td><span class="tag tag-teal">CSV</span></td>
+                      <td class="col-num mono">64 KB</td>
+                      <td><span class="badge badge-success">已完成</span></td>
+                      <td class="col-num">12</td>
+                      <td class="col-num">1,280</td>
+                      <td>operator</td>
+                      <td class="muted mono">12-16 10:02</td>
+                      <td class="col-actions">
+                        <div class="actions">
+                          <button class="action-btn" type="button" data-tab-target="segments" title="查看分段" aria-label="查看分段"><svg class="icon icon-sm"><use href="#i-layers"/></svg></button>
+                          <button class="action-btn is-warn" type="button" data-perm="knowledge:delete" data-confirm data-confirm-title="删除文档" data-confirm-msg="确定删除「退换货政策.csv」吗？其 12 个分段将一并移除，检索结果会立即更新。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除文档「退换货政策.csv」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span>显示第 1–6 条，共 42 条</span>
+                <span class="spacer"></span>
+                <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）">2</button>
+                <button class="page-btn" type="button" data-demo-toast="第 3 页（原型演示）">3</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）" aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 分段管理 -->
+        <div class="tab-panel" data-tab-panel="segments">
+          <section class="card">
+            <div class="card-head">
+              <div class="toolbar flex-1">
+                <label class="search-box">
+                  <svg class="icon icon-sm"><use href="#i-search"/></svg>
+                  <input type="search" placeholder="搜索分段内容…" aria-label="搜索分段" data-filter="#segTable">
+                </label>
+                <select class="select" aria-label="按文档过滤">
+                  <option>全部文档</option>
+                  <option>产品使用手册-v3.2.pdf</option>
+                  <option>常见问题解答.docx</option>
+                  <option>安装与部署指南.md</option>
+                </select>
+                <span class="muted fs-12" data-filter-count="#segTable"></span>
+              </div>
+              <div class="card-extra"><span class="badge badge-neutral no-dot">共 1,286 个分段</span></div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table class="table" id="segTable">
+                  <thead>
+                    <tr><th class="col-num">序号</th><th>内容摘要</th><th class="col-num">字数</th><th class="col-num">Token</th><th class="col-num">命中次数</th><th class="col-actions">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="col-num mono">#001</td>
+                      <td><div class="segment-text"><strong>一、产品概述</strong> — 辰光 Agent 平台是面向企业的一站式智能体管理平台，支持 Agent 编排、知识库检索、Prompt 工程与工具调用……</div><div class="cell-sub">产品使用手册-v3.2.pdf · position 0</div></td>
+                      <td class="col-num">786</td>
+                      <td class="col-num">412</td>
+                      <td class="col-num">128</td>
+                      <td class="col-actions"><button class="action-btn" type="button" data-perm="knowledge:update" data-demo-toast="进入分段编辑（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button></td>
+                    </tr>
+                    <tr>
+                      <td class="col-num mono">#002</td>
+                      <td><div class="segment-text"><strong>二、快速开始</strong> — 首次登录后，可先在工作台查看平台概览，再依次完成模型供应商配置、模型添加与 Agent 创建……</div><div class="cell-sub">产品使用手册-v3.2.pdf · position 1</div></td>
+                      <td class="col-num">801</td>
+                      <td class="col-num">426</td>
+                      <td class="col-num">96</td>
+                      <td class="col-actions"><button class="action-btn" type="button" data-perm="knowledge:update" data-demo-toast="进入分段编辑（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button></td>
+                    </tr>
+                    <tr>
+                      <td class="col-num mono">#003</td>
+                      <td><div class="segment-text"><strong>三、重置管理员密码</strong> — 进入「系统管理 → 用户管理」，定位目标账号后由管理员执行密码重置；若为超级管理员，可通过运维脚本……</div><div class="cell-sub">常见问题解答.docx · position 12</div></td>
+                      <td class="col-num">642</td>
+                      <td class="col-num">338</td>
+                      <td class="col-num">211</td>
+                      <td class="col-actions"><button class="action-btn" type="button" data-perm="knowledge:update" data-demo-toast="进入分段编辑（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button></td>
+                    </tr>
+                    <tr>
+                      <td class="col-num mono">#004</td>
+                      <td><div class="segment-text"><strong>四、Agent 版本发布</strong> — 在 Agent 编辑页完成配置后发布新版本，系统会生成一份配置快照，可在版本历史中查看并回滚……</div><div class="cell-sub">产品使用手册-v3.2.pdf · position 18</div></td>
+                      <td class="col-num">755</td>
+                      <td class="col-num">398</td>
+                      <td class="col-num">74</td>
+                      <td class="col-actions"><button class="action-btn" type="button" data-perm="knowledge:update" data-demo-toast="进入分段编辑（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button></td>
+                    </tr>
+                    <tr>
+                      <td class="col-num mono">#005</td>
+                      <td><div class="segment-text"><strong>五、RAG 检索策略</strong> — 平台支持 vector / fulltext / hybrid 三种检索策略，hybrid 会融合向量相似度与关键词命中，适合术语较多的技术文档……</div><div class="cell-sub">安装与部署指南.md · position 6</div></td>
+                      <td class="col-num">598</td>
+                      <td class="col-num">312</td>
+                      <td class="col-num">63</td>
+                      <td class="col-actions"><button class="action-btn" type="button" data-perm="knowledge:update" data-demo-toast="进入分段编辑（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span>显示第 1–5 条，共 1,286 条</span>
+                <span class="spacer"></span>
+                <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）">2</button>
+                <button class="page-btn" type="button" data-demo-toast="第 3 页（原型演示）">3</button>
+                <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）" aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 概览 -->
+        <div class="tab-panel" data-tab-panel="overview">
+          <div class="grid grid-12">
+            <section class="card span-6">
+              <div class="card-head"><div><h2 class="card-title">基础信息</h2><p class="card-sub">知识库属性与归属</p></div></div>
+              <div class="card-body">
+                <dl class="kv">
+                  <dt>知识库名称</dt><dd>产品文档库</dd>
+                  <dt>描述</dt><dd>产品手册、常见问题与接口文档</dd>
+                  <dt>状态</dt><dd><span class="badge badge-success">就绪</span></dd>
+                  <dt>嵌入模型</dt><dd><span class="mono">bge-large-zh-v1.5</span></dd>
+                  <dt>文档 / 分段</dt><dd>42 个文档 · 1,286 个分段</dd>
+                  <dt>创建人</dt><dd>admin</dd>
+                  <dt>创建时间</dt><dd class="mono">2026-10-28 09:12</dd>
+                  <dt>最近更新</dt><dd class="mono">2026-12-18 11:48</dd>
+                </dl>
+              </div>
+            </section>
+            <section class="card span-6">
+              <div class="card-head"><div><h2 class="card-title">分段与检索配置</h2><p class="card-sub">当前生效的索引与检索参数</p></div><div class="card-extra"><span class="badge badge-info no-dot">hybrid</span></div></div>
+              <div class="card-body">
+                <dl class="kv">
+                  <dt>分段方式</dt><dd>递归分段（recursive）</dd>
+                  <dt>分段长度</dt><dd><span class="mono">800</span> 字符</dd>
+                  <dt>重叠长度</dt><dd><span class="mono">100</span> 字符</dd>
+                  <dt>检索策略</dt><dd>hybrid（向量 + 全文）</dd>
+                  <dt>返回数量 top_k</dt><dd><span class="mono">5</span></dd>
+                  <dt>相似度阈值</dt><dd><span class="mono">0.75</span></dd>
+                  <dt>向量存储</dt><dd>MinIO · 约 620 MB</dd>
+                </dl>
+              </div>
+            </section>
+            <section class="card span-12">
+              <div class="card-head"><div><h2 class="card-title">被引用情况</h2><p class="card-sub">引用该知识库的 Agent</p></div><div class="card-extra"><a class="btn btn-ghost btn-sm" href="agents.html">Agent 管理<svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></a></div></div>
+              <div class="card-body flush">
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead><tr><th>Agent</th><th>状态</th><th>检索策略</th><th class="col-num">top_k</th><th class="col-num">7 日检索次数</th></tr></thead>
+                    <tbody>
+                      <tr><td><div class="cell-main"><span class="cell-icon"><svg class="icon"><use href="#i-bot"/></svg></span><div><a href="agent-detail.html">智能客服助手</a><div class="cell-sub">v1.2</div></div></div></td><td><span class="badge badge-success">运行中</span></td><td>hybrid</td><td class="col-num">5</td><td class="col-num">2,910</td></tr>
+                      <tr><td><div class="cell-main"><span class="cell-icon teal"><svg class="icon"><use href="#i-bot"/></svg></span><div><a href="agent-detail.html">销售顾问</a><div class="cell-sub">v1.0</div></div></div></td><td><span class="badge badge-success">运行中</span></td><td>hybrid</td><td class="col-num">3</td><td class="col-num">486</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 配置 -->
+        <div class="tab-panel" data-tab-panel="config">
+          <div class="grid grid-12">
+            <section class="card span-7">
+              <div class="card-head bordered"><div><h2 class="card-title">分段配置</h2><p class="card-sub">修改后仅对后续上传的文档生效，已索引文档保持原分段</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field full"><label class="label" for="cfgEmb">嵌入模型</label><select class="select" id="cfgEmb"><option>bge-large-zh-v1.5</option><option>bge-m3</option><option>text-embedding-3-large</option><option>bge-base-zh</option></select></div>
+                  <div class="field"><label class="label" for="cfgChunkMethod">分段方式</label><select class="select" id="cfgChunkMethod"><option>recursive（递归分段）</option><option>fixed（固定长度）</option><option>semantic（语义分段）</option></select></div>
+                  <div class="field"><label class="label" for="cfgChunkSize">分段长度（字符）</label><input class="input" id="cfgChunkSize" type="text" value="800"></div>
+                  <div class="field"><label class="label" for="cfgOverlap">重叠长度（字符）</label><input class="input" id="cfgOverlap" type="text" value="100"></div>
+                </div>
+              </div>
+            </section>
+            <section class="card span-5">
+              <div class="card-head bordered"><div><h2 class="card-title">检索配置</h2><p class="card-sub">检索测试与 Agent 检索共用以下参数</p></div></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field full"><label class="label" for="cfgStrategy">检索策略</label><select class="select" id="cfgStrategy"><option>hybrid（向量 + 全文）</option><option>vector（向量检索）</option><option>fulltext（全文检索）</option></select></div>
+                  <div class="field"><label class="label" for="cfgTopk">top_k</label><input class="input" id="cfgTopk" type="text" value="5"></div>
+                  <div class="field"><label class="label" for="cfgThreshold">相似度阈值</label><input class="input" id="cfgThreshold" type="text" value="0.75"></div>
+                </div>
+                <div class="row mt-16">
+                  <button class="btn btn-primary" type="button" data-perm="knowledge:update" data-demo-toast="配置已保存（原型演示）"><svg class="icon icon-sm"><use href="#i-check"/></svg>保存配置</button>
+                  <button class="btn btn-outline" type="button" data-demo-toast="已取消修改（原型演示）">取消</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 检索测试 -->
+        <div class="tab-panel" data-tab-panel="test" data-perm="knowledge:test">
+          <section class="card">
+            <div class="card-head bordered">
+              <div><h2 class="card-title">检索测试</h2><p class="card-sub">输入查询语句，验证分段召回与相似度得分（结果不写入对话日志）</p></div>
+            </div>
+            <div class="card-body">
+              <div class="search-bar">
+                <div class="input-icon">
+                  <svg class="icon icon-sm"><use href="#i-search"/></svg>
+                  <input class="input" type="text" value="如何重置设备的管理员密码？" aria-label="检索查询语句">
+                </div>
+                <select class="select" aria-label="检索策略"><option>hybrid</option><option>vector</option><option>fulltext</option></select>
+                <label class="row muted fs-13" for="testTopk">top_k <input class="input" id="testTopk" type="text" value="5" size="3"></label>
+                <label class="row muted fs-13" for="testThreshold">阈值 <input class="input" id="testThreshold" type="text" value="0.75" size="4"></label>
+                <button class="btn btn-primary" type="button" data-perm="knowledge:test" data-demo-toast="检索完成：命中 3 个分段（原型演示）"><svg class="icon icon-sm"><use href="#i-search"/></svg>开始检索</button>
+              </div>
+              <div class="divider"></div>
+              <div class="row-between mb-10">
+                <h3 class="card-title">最近一次检索结果</h3>
+                <span class="badge badge-info no-dot">命中 3 条 · 耗时 46ms · hybrid</span>
+              </div>
+              <div class="result-list">
+                <div class="result-card">
+                  <div class="result-head">
+                    <span class="tag tag-blue">产品使用手册-v3.2.pdf</span>
+                    <span class="tag">position 12</span>
+                    <span class="tag">分段 #028</span>
+                    <span class="result-score">0.91</span>
+                  </div>
+                  <p>管理员密码重置：请使用超级管理员账号登录后进入「系统管理 → 用户管理」，选择目标账号并执行「重置密码」。若超级管理员本人忘记密码，请由运维人员执行重置脚本并重新初始化密码。</p>
+                  <div class="result-meta">字数 642 · Token 338 · 来源文档 ID #1</div>
+                </div>
+                <div class="result-card">
+                  <div class="result-head">
+                    <span class="tag tag-teal">常见问题解答.docx</span>
+                    <span class="tag">position 18</span>
+                    <span class="tag">分段 #047</span>
+                    <span class="result-score">0.84</span>
+                  </div>
+                  <p>Q：忘记登录密码怎么办？A：普通用户的密码可由管理员在用户管理中重置；超级管理员需联系运维通过本地脚本重置，重置后请在 24 小时内修改为强密码。</p>
+                  <div class="result-meta">字数 318 · Token 176 · 来源文档 ID #2</div>
+                </div>
+                <div class="result-card">
+                  <div class="result-head">
+                    <span class="tag tag-sky">安装与部署指南.md</span>
+                    <span class="tag">position 4</span>
+                    <span class="tag">分段 #008</span>
+                    <span class="result-score">0.76</span>
+                  </div>
+                  <p>初始化数据：执行 <span class="mono">python init_data.py</span> 会创建默认管理员账号 admin（初始密码 123456）与内置角色，首次登录后请立即修改管理员密码。</p>
+                  <div class="result-meta">字数 412 · Token 231 · 来源文档 ID #3</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

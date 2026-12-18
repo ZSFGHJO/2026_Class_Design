@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt 管理 · 辰光 Agent</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="prompts" data-role="admin">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">
+        <svg class="logo-svg" viewBox="0 0 36 36" role="img" aria-label="辰光 Agent">
+          <defs><linearGradient id="cgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset=".55" stop-color="#3E86FF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#cgLogo)"/>
+          <circle cx="18" cy="21" r="6.2" fill="#fff" opacity=".96"/>
+          <path d="M5.5 27.4h25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+          <path d="M18 5.2v4M8.6 9.6l2.7 2.7M27.4 9.6l-2.7 2.7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>辰光 Agent</strong><small>企业级智能 Agent 平台</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-group">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="dashboard.html" data-nav="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>工作台</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">业务中心</span>
+        <a class="nav-item" href="agents.html" data-nav="agents" data-perm="agent:list"><svg class="icon"><use href="#i-bot"/></svg><span>Agent 管理</span><span class="nav-count">24</span></a>
+        <a class="nav-item" href="models.html" data-nav="models" data-perm="model:list"><svg class="icon"><use href="#i-layers"/></svg><span>模型管理</span></a>
+        <a class="nav-item" href="prompts.html" data-nav="prompts" data-perm="prompt:list"><svg class="icon"><use href="#i-prompt"/></svg><span>Prompt 管理</span></a>
+        <a class="nav-item" href="knowledge.html" data-nav="knowledge" data-perm="knowledge:list"><svg class="icon"><use href="#i-book"/></svg><span>知识库</span></a>
+        <a class="nav-item" href="tools.html" data-nav="tools" data-perm="tool:list"><svg class="icon"><use href="#i-wrench"/></svg><span>工具管理</span></a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">运营洞察</span>
+        <a class="nav-item" href="conversations.html" data-nav="conversations"><svg class="icon"><use href="#i-messages"/></svg><span>对话日志</span></a>
+        <a class="nav-item" href="analytics.html" data-nav="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></a>
+      </div>
+      <div class="nav-group open" data-group="system">
+        <span class="nav-label">系统</span>
+        <a class="nav-item nav-parent" href="system.html" data-nav="system">
+          <svg class="icon"><use href="#i-settings"/></svg><span>系统管理</span>
+          <svg class="icon icon-sm nav-caret"><use href="#i-chevron-right"/></svg>
+        </a>
+        <div class="subnav">
+          <a href="system.html#users" data-nav="system-users" data-perm="user:list">用户管理</a>
+          <a href="system.html#roles" data-nav="system-roles" data-perm="role:list">角色管理</a>
+          <a href="system.html#permissions" data-nav="system-permissions" data-perm="permission:list">权限管理</a>
+          <a href="system.html#api-keys" data-nav="system-api-keys">API 密钥</a>
+          <a href="system.html#audit" data-nav="system-audit">审计日志</a>
+          <a href="system.html#alerts" data-nav="system-alerts">告警规则</a>
+          <a href="system.html#settings" data-nav="system-settings">系统配置</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot"></span>服务运行正常<span class="mono">v3.0</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="crumbs"><span class="crumb-muted">业务中心</span><span class="crumb-sep">/</span><span class="crumb-current">Prompt 管理</span></div>
+      <div class="topbar-right">
+        <label class="top-search">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="search" placeholder="搜索 Agent、模型、Prompt…" aria-label="全局搜索">
+        </label>
+        <div class="role-switch" title="原型演示：切换角色查看权限显隐效果">
+          <svg class="icon icon-sm"><use href="#i-shield-check"/></svg>
+          <select id="roleSwitch" aria-label="切换角色视角">
+            <option value="admin">管理员 · 全部权限</option>
+            <option value="operator">运营人员 · 只读</option>
+            <option value="custom">自定义角色 · 仅查看</option>
+          </select>
+        </div>
+        <button class="icon-btn has-dot" type="button" aria-label="通知"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <div class="user-menu">
+          <button class="user-chip" type="button" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar" data-user-avatar>管</span>
+            <span class="user-meta"><strong data-user-name>管理员</strong><small data-user-sub>超级管理员</small></span>
+            <svg class="icon icon-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown" role="menu">
+            <a href="profile.html"><svg class="icon icon-sm"><use href="#i-user"/></svg>个人资料</a>
+            <a href="profile.html#settings"><svg class="icon icon-sm"><use href="#i-sliders"/></svg>账户设置</a>
+            <div class="divider"></div>
+            <a class="danger-link" href="login.html"><svg class="icon icon-sm"><use href="#i-log-out"/></svg>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" data-page-perm="prompt:list">
+      <div class="role-note">
+        <svg class="icon icon-sm"><use href="#i-info"/></svg>
+        <span>原型演示：当前以 <strong data-role-note-name>运营人员</strong> 视角查看，无权限的菜单与写操作按钮已自动隐藏；切换右上角角色可对比权限效果。</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Prompt 管理</h1>
+          <p class="page-sub">以模板方式管理提示词、变量与版本，发布后即可被 Agent 引用。</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" type="button" data-perm="prompt:create" data-demo-toast="打开「创建 Prompt」表单（原型演示）"><svg class="icon icon-sm"><use href="#i-plus"/></svg>创建 Prompt</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-prompt"/></svg></span>
+          <div class="stat-body"><div class="stat-label">Prompt 总数</div><div class="stat-value">18</div><div class="stat-foot">覆盖 6 个业务分类</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon teal"><svg class="icon icon-lg"><use href="#i-check-circle"/></svg></span>
+          <div class="stat-body"><div class="stat-label">已发布</div><div class="stat-value">12</div><div class="stat-foot">可被 Agent 引用</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon sky"><svg class="icon icon-lg"><use href="#i-edit"/></svg></span>
+          <div class="stat-body"><div class="stat-label">草稿</div><div class="stat-value">6</div><div class="stat-foot">3 个等待发布</div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon"><svg class="icon icon-lg"><use href="#i-zap"/></svg></span>
+          <div class="stat-body"><div class="stat-label">7 日引用次数</div><div class="stat-value">11,236</div><div class="stat-foot"><span class="delta up">+14.2%</span>较上周</div></div>
+        </div>
+      </div>
+
+      <section class="card mt-16">
+        <div class="card-head">
+          <div class="toolbar flex-1">
+            <label class="search-box">
+              <svg class="icon icon-sm"><use href="#i-search"/></svg>
+              <input type="search" placeholder="搜索 Prompt 名称…" aria-label="搜索 Prompt" data-filter="#promptTable">
+            </label>
+            <select class="select" aria-label="按分类筛选">
+              <option>全部分类</option>
+              <option>客服</option>
+              <option>分析</option>
+              <option>创作</option>
+              <option>研发</option>
+              <option>办公</option>
+              <option>HR</option>
+            </select>
+            <select class="select" aria-label="按状态筛选">
+              <option>全部状态</option>
+              <option>已发布</option>
+              <option>草稿</option>
+            </select>
+            <span class="muted fs-12" data-filter-count="#promptTable"></span>
+          </div>
+          <div class="card-extra">
+            <span class="badge badge-neutral no-dot">草稿行可发布</span>
+          </div>
+        </div>
+        <div class="card-body flush">
+          <div class="table-wrap">
+            <table class="table" id="promptTable">
+              <thead>
+                <tr>
+                  <th>名称</th>
+                  <th>分类</th>
+                  <th>版本</th>
+                  <th class="col-num">变量数</th>
+                  <th>标签</th>
+                  <th>状态</th>
+                  <th class="col-num">7 日使用</th>
+                  <th class="col-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>客服应答模板</strong><div class="cell-sub">基于知识库内容的售后问答提示词</div></div>
+                    </div>
+                  </td>
+                  <td>客服</td>
+                  <td><span class="mono">v2.1</span></td>
+                  <td class="col-num">3</td>
+                  <td><span class="tag tag-blue">售后</span> <span class="tag">客服</span></td>
+                  <td><span class="badge badge-info">已发布</span></td>
+                  <td class="col-num">3,842</td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-demo-toast="打开「客服应答模板」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「客服应答模板」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「客服应答模板」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon teal"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>数据分析报告</strong><div class="cell-sub">指标解读与经营周报生成</div></div>
+                    </div>
+                  </td>
+                  <td>分析</td>
+                  <td><span class="mono">v1.4</span></td>
+                  <td class="col-num">2</td>
+                  <td><span class="tag tag-teal">指标</span> <span class="tag">周报</span></td>
+                  <td><span class="badge badge-info">已发布</span></td>
+                  <td class="col-num">2,615</td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-demo-toast="打开「数据分析报告」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「数据分析报告」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「数据分析报告」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon sky"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>营销文案生成</strong><div class="cell-sub">多平台风格化营销文案</div></div>
+                    </div>
+                  </td>
+                  <td>创作</td>
+                  <td><span class="mono">v1.2</span></td>
+                  <td class="col-num">4</td>
+                  <td><span class="tag tag-sky">营销</span> <span class="tag">小红书</span></td>
+                  <td><span class="badge badge-info">已发布</span></td>
+                  <td class="col-num">1,973</td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-demo-toast="打开「营销文案生成」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「营销文案生成」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「营销文案生成」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>代码审查清单</strong><div class="cell-sub">按风险等级输出审查意见</div></div>
+                    </div>
+                  </td>
+                  <td>研发</td>
+                  <td><span class="mono">v1.0</span></td>
+                  <td class="col-num">1</td>
+                  <td><span class="tag">代码</span> <span class="tag">审查</span></td>
+                  <td><span class="badge badge-info">已发布</span></td>
+                  <td class="col-num">986</td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-demo-toast="打开「代码审查清单」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「代码审查清单」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「代码审查清单」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon amber"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>工单分类指令</strong><div class="cell-sub">将用户描述归类到 IT 服务台工单类型</div></div>
+                    </div>
+                  </td>
+                  <td>客服</td>
+                  <td><span class="mono">v0.3</span></td>
+                  <td class="col-num">1</td>
+                  <td><span class="tag">工单</span> <span class="tag">分类</span></td>
+                  <td><span class="badge badge-neutral">草稿</span></td>
+                  <td class="col-num"><span class="muted">—</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-perm="prompt:publish" data-modal-open="#publishModal" title="发布" aria-label="发布"><svg class="icon icon-sm"><use href="#i-send"/></svg></button>
+                      <button class="action-btn" type="button" data-demo-toast="打开「工单分类指令」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「工单分类指令」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「工单分类指令」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon teal"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>会议纪要整理</strong><div class="cell-sub">语音转写文本结构化整理</div></div>
+                    </div>
+                  </td>
+                  <td>办公</td>
+                  <td><span class="mono">v1.1</span></td>
+                  <td class="col-num">2</td>
+                  <td><span class="tag tag-teal">会议</span> <span class="tag">纪要</span></td>
+                  <td><span class="badge badge-info">已发布</span></td>
+                  <td class="col-num">642</td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-demo-toast="打开「会议纪要整理」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「会议纪要整理」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「会议纪要整理」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon amber"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>招聘岗位描述</strong><div class="cell-sub">根据岗位要求生成 JD 草稿</div></div>
+                    </div>
+                  </td>
+                  <td>HR</td>
+                  <td><span class="mono">v0.2</span></td>
+                  <td class="col-num">3</td>
+                  <td><span class="tag tag-amber">招聘</span> <span class="tag">JD</span></td>
+                  <td><span class="badge badge-neutral">草稿</span></td>
+                  <td class="col-num"><span class="muted">—</span></td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-perm="prompt:publish" data-modal-open="#publishModal" title="发布" aria-label="发布"><svg class="icon icon-sm"><use href="#i-send"/></svg></button>
+                      <button class="action-btn" type="button" data-demo-toast="打开「招聘岗位描述」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「招聘岗位描述」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「招聘岗位描述」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="cell-main">
+                      <span class="cell-icon sky"><svg class="icon"><use href="#i-prompt"/></svg></span>
+                      <div><strong>知识问答改写</strong><div class="cell-sub">将检索片段改写为口语化回答</div></div>
+                    </div>
+                  </td>
+                  <td>创作</td>
+                  <td><span class="mono">v1.0</span></td>
+                  <td class="col-num">2</td>
+                  <td><span class="tag tag-blue">改写</span> <span class="tag">RAG</span></td>
+                  <td><span class="badge badge-info">已发布</span></td>
+                  <td class="col-num">518</td>
+                  <td class="col-actions">
+                    <div class="actions">
+                      <button class="action-btn" type="button" data-demo-toast="打开「知识问答改写」版本历史（原型演示）" title="版本" aria-label="版本"><svg class="icon icon-sm"><use href="#i-scroll"/></svg></button>
+                      <button class="action-btn" type="button" data-perm="prompt:update" data-demo-toast="打开 Prompt 编辑页（原型演示）" title="编辑" aria-label="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+                      <button class="action-btn is-warn" type="button" data-perm="prompt:delete" data-confirm data-confirm-title="删除 Prompt" data-confirm-msg="确定删除「知识问答改写」吗？其历史版本将一并移除，引用该模板的 Agent 需要重新选择。" data-confirm-ok="删除" data-confirm-tone="warn" data-confirm-done="已删除「知识问答改写」" data-confirm-remove="row" title="删除" aria-label="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>显示第 1–8 条，共 18 条</span>
+            <span class="spacer"></span>
+            <button class="page-btn" type="button" disabled aria-label="上一页"><svg class="icon icon-sm"><use href="#i-chevron-left"/></svg></button>
+            <button class="page-btn active" type="button">1</button>
+            <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）">2</button>
+            <button class="page-btn" type="button" data-demo-toast="第 3 页（原型演示）">3</button>
+            <button class="page-btn" type="button" data-demo-toast="第 2 页（原型演示）" aria-label="下一页"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 发布 Prompt 弹窗 -->
+<div class="modal-backdrop" id="publishModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+    <div class="modal-head">
+      <span class="modal-icon info"><svg class="icon"><use href="#i-send"/></svg></span>
+      <h2 class="modal-title" id="publishModalTitle">发布 Prompt</h2>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p>发布后将生成新版本并立即对引用该 Prompt 的 Agent 生效。请填写本次变更说明：</p>
+      <div class="field mt-10">
+        <label class="label" for="publishChangelog">变更说明</label>
+        <textarea class="textarea" id="publishChangelog" rows="3" placeholder="例如：补充工单分类规则，优化输出格式"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-modal-close>取消</button>
+      <button class="btn btn-primary" type="button" data-modal-close data-demo-toast="已发布新版本（原型演示）"><svg class="icon icon-sm"><use href="#i-send"/></svg>确认发布</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
